@@ -92,6 +92,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.0.1 - Rewrite inside script tags fixed [Issue](https://wordpress.org/support/topic/wp-meteor-affecting-script-tag-inside-script-tag-in-a-woocommerce-site/)
 2.0.0 - Major script loading logics update
 1.5.7 - Missing files added
 1.5.6 - Moving <meta charset> before code to conform to Web Vitals best practices [Issue](https://wordpress.org/support/topic/position-of-var-_wpmeteor-in-the-code/)
