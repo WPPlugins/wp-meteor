@@ -154,6 +154,14 @@ const documentEventPrefix = document.constructor.name + '::';
                 unblock(element);
                 // allow inserted script to execute
                 nextTick(iterate);
+            } else if (element.hasAttribute(prefix + "onload")) {
+                const script = element[ga](prefix + "onload");
+                try {
+                    (new Function(script)).call(element);
+                } catch (e) {
+                    ce(e);
+                }
+                nextTick(iterate);
             // not used
             // } else if (element.loaded === 0) {
             //     process.env.DEBUG && c(delta(), 'still waiting for', element.src)
@@ -278,6 +286,9 @@ const documentEventPrefix = document.constructor.name + '::';
 
     dOrigAddEventListener(DCL, () => {
         d.querySelectorAll('script[' + prefix + 'after]').forEach(el => reorder.push(el));
+        // we will loose all event listeners, so we'd better track addEventListener/removeEventListener as well
+        const querySelectors = ['link'].map(n => n + '[' + prefix + 'onload]').join(',');
+        d.querySelectorAll(querySelectors).forEach(el => reorder.push(el));
         d.querySelectorAll('iframe[' + prefix + 'after]').forEach(el => iframes.push(el));
     });
 
