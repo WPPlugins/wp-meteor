@@ -93,7 +93,7 @@ class UltimateReorder extends Base
 
         if ($NATIVE_LAZYLOAD == true) {
             define('WPMETEOR_NATIVE_LAZYLOAD', true);
-            $buffer = preg_replace('/(<head\b[^>]*?>)/i', "\${1}<script data-wpmeteor-nooptimize=\"true\">var _wpmnl=!0;</script>", $buffer);
+            $buffer = preg_replace('/(<head\b[^>]*?>)/i', "\${1}<script " . constant('WPMETEOR_EXTRA_ATTRS') . " data-wpmeteor-nooptimize=\"true\">var _wpmnl=!0;</script>", $buffer);
         }
 
         $REPLACEMENTS = [];

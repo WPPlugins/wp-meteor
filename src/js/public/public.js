@@ -18,10 +18,11 @@ const ce = console.error;
 const lazyloaded = 'lazyloaded';
 const lazybeforeunveil = 'lazybeforeunveil';
 const prefix = 'data-wpmeteor-';
-const windowEventPrefix = window.constructor.name + '::';
-const documentEventPrefix = document.constructor.name + '::';
 
 (function (w, d, a, r, ga, sa, ra, L, E, interactionEvents) {
+
+    const windowEventPrefix = w.constructor.name + '::';
+    const documentEventPrefix = d.constructor.name + '::';
 
     const forEach = function (callback, thisArg) {
         thisArg = thisArg || w;
@@ -91,7 +92,7 @@ const documentEventPrefix = document.constructor.name + '::';
     const readyStateGetter = d.__proto__.__lookupGetter__('readyState').bind(d);
 
     let readyState;
-    Object.defineProperty(document, 'readyState', {
+    Object.defineProperty(d, 'readyState', {
         get() { return readyState ? readyState : readyStateGetter() },
         set(value) { return readyState = value },
     });
@@ -129,6 +130,28 @@ const documentEventPrefix = document.constructor.name + '::';
             }
         });
     }
+
+    const redefineOnLoad = (object, context) => {
+        if (object && context && context.constructor) {
+            const name = context.constructor.name + '::load';
+            Object.defineProperty(object, 'onload', {
+                get() {
+                    if (listeners[name]) {
+                        return listeners[name][listeners[name].length - 1];
+                    }
+                },
+                set(func) {
+                    listeners[name] = listeners[name] || [];
+                    listeners[name].push(func);
+                    return func;
+                },
+            });
+        }
+    };
+
+    redefineOnLoad(w, w);
+    redefineOnLoad(d, w); // document.onload fires window.onload
+    dOrigAddEventListener(DCL, () => redefineOnLoad(d.body, w)); // body.onload fires window.onload
 
     dOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, d]));
     dOrigAddEventListener(RSC, (e) => eventQueue.push([e, d.readyState, d]));
