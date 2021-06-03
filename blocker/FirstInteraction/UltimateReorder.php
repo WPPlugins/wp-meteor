@@ -140,8 +140,8 @@ class UltimateReorder extends Base
             return preg_replace('/\s*data-wpmeteor-nooptimize="true"/i', '', $result);
         }, $buffer);
 
-        // <body>, <frame>, <frameset>, <iframe>, <img>, <link>, <script>
-        $buffer = preg_replace_callback('/<link\b[^>]*?\s+onload=[^>]*?>/i', function ($matches) {
+        // Fast Velocity Minify compatibility
+        $buffer = preg_replace_callback('/<link\b[^>]*?\s+rel=([\'"])stylesheet\1[^>]*?>/i', function ($matches) {
             return preg_replace('/\s+onload=/i', ' data-wpmeteor-onload=', $matches[0]);
         }, $buffer);
 
