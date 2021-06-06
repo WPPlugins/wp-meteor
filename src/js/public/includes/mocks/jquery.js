@@ -6,7 +6,7 @@ const c = process.env.DEBUG ? console.log : () => {};
  * class name should not match mocked object
  */
 export default class jQueryMock {
-    constructor() {
+    init() {
 
         let Mock;
         let loaded = false;
@@ -19,7 +19,10 @@ export default class jQueryMock {
                 // can't use () => {} as it binds to different this
                 const enqueue = function (func) {
                     process.env.DEBUG && c(delta(), 'enqueued jQuery(func)', func);
-                    document.addEventListener('DOMContentLoaded', e => func.bind(document)(jQuery, e));
+                    document.addEventListener('DOMContentLoaded', e => { 
+                        process.env.DEBUG && c(delta(), 'running enqueued jQuery function', func);
+                        func.bind(document)(jQuery, e);
+                    });
                     return this;
                 };
 

@@ -1,6 +1,6 @@
 import jQueryMock from './includes/mocks/jquery';
+import InteractionEvents from './includes/utils/interaction-events';
 import dispatcher from './includes/utils/dispatcher';
-import listenerOptions from './includes/utils/listener-options';
 import delta from './includes/utils/delta';
 import lazysizes from './includes/utils/lazysizes-core';
 import lazybg from './includes/utils/ls.bgset';
@@ -19,7 +19,7 @@ const lazyloaded = 'lazyloaded';
 const lazybeforeunveil = 'lazybeforeunveil';
 const prefix = 'data-wpmeteor-';
 
-(function (w, d, a, r, ga, sa, ra, L, E, interactionEvents) {
+(function (w, d, a, r, ga, sa, ra, L, E) {
 
     const windowEventPrefix = w.constructor.name + '::';
     const documentEventPrefix = d.constructor.name + '::';
@@ -53,11 +53,16 @@ const prefix = 'data-wpmeteor-';
 
     let eventQueue = [];
     let listeners = {};
+    let WindowLoaded = false;
     let firstInteractionFired = false;
 
     const nextTick = setTimeout;
 
     if (process.env.DEBUG) {
+        d[a](RSC, () => {
+            c(delta(), separator, RSC, d.readyState);
+        });
+
         d[a](DCL, () => {
             c(delta(), separator, DCL);
         });
@@ -97,11 +102,13 @@ const prefix = 'data-wpmeteor-';
         set(value) { return readyState = value },
     });
 
-    const hasListeners = () => {
-        return [DCL, RSC, L].filter(k => ((listeners[windowEventPrefix + k] || []).length + (listeners[documentEventPrefix + k] || []).length)).length;
+    const hasListeners = (eventNames) => {
+        return eventNames.filter(k => [windowEventPrefix, documentEventPrefix].filter(p => (listeners[p + k] || []).length).length).length;
     }
 
+    const firedListeners = {}
     const fireQueuedEvents = () => {
+        const toDelete = []
         eventQueue.forEach(([event, readyState, context]) => {
             if (!context) {
                 context = event.target;
@@ -110,55 +117,67 @@ const prefix = 'data-wpmeteor-';
                 const name = context.constructor.name + '::' + event.type;
                 if ((listeners[name] || []).length) {
                     d.readyState = readyState;
-                    let func;
-                    while (func = listeners[name].shift()) {
-                        try {
-                            process.env.DEBUG && c(delta(), 'firing ' + event.type + '(' + d.readyState + ') for', func.prototype ? func.prototype.constructor : func);
-                            if (!func.hasOwnProperty('prototype') || func.prototype.constructor === func) {
-                                func.bind(context)(event);
-                            } else {
-                                func(event);
+                    // listeners[name].forEach doesn't work as the listeners might be added 
+                    // during the loop
+                    for (let i = 0; i < listeners[name].length; i++) {
+                        const func = listeners[name][i];
+                        // readystatechanges fires multiple time times on same 
+                        // listener with different readyState, accounting for that
+                        const listenerKey = name + '::' + i + '::' + readyState; 
+                        if (!firedListeners[listenerKey]) {
+                            firedListeners[listenerKey] = true;
+                            try {
+                                process.env.DEBUG && c(delta(), 'firing ' + event.type + '(' + d.readyState + ') for', func.prototype ? func.prototype.constructor : func);
+                                if (!func.hasOwnProperty('prototype') || func.prototype.constructor === func) {
+                                    func.bind(context)(event);
+                                } else {
+                                    func(event);
+                                }
+                            } catch (e) {
+                                ce(e, func);
                             }
-                        } catch (e) {
-                            ce(e, func);
                         }
-                    }
+                    };
+                    toDelete.push(name);
                     d.readyState = readyStateGetter();
                 }
             } catch (e) {
                 ce(e);
             }
         });
+        toDelete.forEach(name => { delete listeners[name] });
     }
-
-    const redefineOnLoad = (object, context) => {
-        if (object && context && context.constructor) {
-            const name = context.constructor.name + '::load';
-            Object.defineProperty(object, 'onload', {
-                get() {
-                    if (listeners[name]) {
-                        return listeners[name][listeners[name].length - 1];
-                    }
-                },
-                set(func) {
-                    listeners[name] = listeners[name] || [];
-                    listeners[name].push(func);
-                    return func;
-                },
-            });
-        }
-    };
-
-    redefineOnLoad(w, w);
-    redefineOnLoad(d, w); // document.onload fires window.onload
-    dOrigAddEventListener(DCL, () => redefineOnLoad(d.body, w)); // body.onload fires window.onload
 
     dOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, d]));
     dOrigAddEventListener(RSC, (e) => eventQueue.push([e, d.readyState, d]));
     wOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, w]));
     wOrigAddEventListener(L, (e) => eventQueue.push([e, d.readyState, w])); 
 
+    // there are two cases
+    // 1. fi fires before window.load as resut of user interaction
+    // 2. window.load fires before fi as
+    dispatcher.on('fi', () => {
+        process.env.DEBUG && c(delta(), separator, "starting iterating");
+        firstInteractionFired = true;
+        iterating = true;
+        nextTick(iterate); // starts the iteration
+    });
+
+    wOrigAddEventListener(L, () => { 
+        WindowLoaded = true;
+        if (firstInteractionFired && !iterating) {
+            // this might trigger L twice if iteration cycle hasn't finished yet
+            // and it fires inside a cycle causing
+            nextTick(iterate);
+        }
+    });
+
+    // currently InteractionEvents listens for imagesloaded ('i') event, but if I get rid of it
+    // then the order will matter - it is important to install InteractionEvents after window.load tracking setup
+    (new InteractionEvents()).init(_wpmeteor.rdelay);
+
     let i = 0;
+    let iterating = false;
     const iterate = () => {
         process.env.DEBUG && c(delta(), 'it', i++, reorder.length);
         const element = reorder.shift();
@@ -202,12 +221,26 @@ const prefix = 'data-wpmeteor-';
             // to avoid unexpected failures, 
             // however, that triggers spurious handlers which were sleeping
             // d[a] = dOrigAddEventListener;
-            if (hasListeners()) {
+            if (hasListeners([DCL, RSC])) {
                 fireQueuedEvents();
                 nextTick(iterate);
+            } else if (firstInteractionFired && WindowLoaded) {
+                // techinally, firstInteractionFired should already be true
+                // as cycle starts in 'fi' listener
+                if (hasListeners([L])) {
+                    fireQueuedEvents();
+                    nextTick(iterate);
+                } else {
+                    // process.env.DEBUG && c('running emulatedWindowLoaded');
+                    // technically, iterating = false is not needed
+                    // as the only place where it is checked is inside window.load
+                    // and here he has already fired as WindowLoaded === true
+                    // iterating = false; 
+                    setTimeout(() => dispatcher.emit('l'));
+                }
             } else {
-                process.env.DEBUG && c('running emulatedWindowLoaded');
-                setTimeout(() => dispatcher.emit('l'));
+                // exiting iterate() cycle
+                iterating = false;
             }
         }
     };
@@ -294,7 +327,7 @@ const prefix = 'data-wpmeteor-';
         return dOrigRemoveEventListener(event, func);
     };
 
-    const preload = () => reorder.forEach(script => {
+    dispatcher.on('pre', () => reorder.forEach(script => {
         const src = script[ga]('data-src');
         if (src) {
             var s = dOrigCreateElement('link');
@@ -305,7 +338,7 @@ const prefix = 'data-wpmeteor-';
             d.head.appendChild(s);
             process.env.DEBUG && c(delta(), 'preloading', src);
         }
-    });
+    }));
 
     dOrigAddEventListener(DCL, () => {
         d.querySelectorAll('script[' + prefix + 'after]').forEach(el => reorder.push(el));
@@ -315,7 +348,7 @@ const prefix = 'data-wpmeteor-';
         d.querySelectorAll('iframe[' + prefix + 'after]').forEach(el => iframes.push(el));
     });
 
-    new jQueryMock();
+    (new jQueryMock()).init();
     /* jQuery.ready fired */
     dispatcher.on('l', () => {
         iframes.forEach(iframe => {
@@ -433,7 +466,7 @@ const prefix = 'data-wpmeteor-';
     // Capturing and queueing Window Load event handlers
     w[a] = (event, func, ...args) => {
         if (func && (event === L || event === DCL)) { // L = load
-            const name = windowEventPrefix + event;
+            const name = event === DCL ? documentEventPrefix + event : windowEventPrefix + event;
             listeners[name] = listeners[name] || [];
             listeners[name].push(func);
             return;
@@ -444,11 +477,42 @@ const prefix = 'data-wpmeteor-';
 
     w[r] = (event, func) => {
         if (event === L) { // L = load
-            const name = windowEventPrefix + event;
+            const name = event === DCL ? documentEventPrefix + event : windowEventPrefix + event;
             listeners[name] = (listeners[name] || []).filter(f => f !== func);
         }
         return wOrigRemoveEventListener(event, func);
     };
+
+    // overriding window.onload and document.body.onload
+    (() => {
+        let handler;
+        const name = windowEventPrefix + 'load';
+
+        listeners[name] = listeners[name] || [];
+        listeners[name].push(() => {
+            process.env.DEBUG && c(delta(), separator, 'running window.onload', handler);
+            if (handler) {
+                handler();
+            }
+        })
+        const options = {
+            get() {
+                process.env.DEBUG && c(delta(), separator, 'getting window.onload');
+                return handler;
+            },
+            set(func) {
+                process.env.DEBUG && c(delta(), separator, 'setting window.onload', func);
+                return handler = func;
+            },
+            // rocket-loader from CloudFlare tries to override onload so we will let him
+            // configurable: true,
+        };
+        Object.defineProperty(w, 'onload', options);
+        dOrigAddEventListener(DCL, () => {
+            // window.onload === document.body.onload
+            Object.defineProperty(d.body, 'onload', options);
+        });
+    })();
 
     /*
     dispatcher.on('l', () => {
@@ -503,93 +567,11 @@ const prefix = 'data-wpmeteor-';
     // at the moment this event fires some lazy images should be enqueued
     wOrigAddEventListener(L, lazyloadedHandler);
 
-    const onFirstInteraction = (e) => {
-        if (!firstInteractionFired) {
-            process.env.DEBUG && c(delta(), separator, "firstInteraction");
-            interactionEvents.forEach(event => d.body[r](event, onFirstInteraction, listenerOptions));
-            wOrigRemoveEventListener(L, onFirstInteraction); // L = load
-            d[r](lazybeforeunveil, lazybeforeunveilHandler);
-
-            firstInteractionFired = true;
-            if (!location.href.match(/wpmeteornopreload/)) {
-                preload();
-            }
-            dispatcher.emit('fi');
-            nextTick(iterate);
-        }
-    }
-
-    dOrigAddEventListener(DCL, () =>
-        interactionEvents.forEach(event => d.body[a](event, onFirstInteraction, listenerOptions))
-    );
-
-    if (_wpmeteor.rdelay <= 2000) {
-        const callback = setTimeout.bind(N, onFirstInteraction, _wpmeteor.rdelay);
-        dispatcher.on('i', () => {
-            process.env.DEBUG && c(delta(), separator, "lazy images loaded");
-            lazyImages = [];
-            if (I in w) {
-                process.env.DEBUG && w[I](() => c(delta(), separator, 'using ' + I + 'to initiate reorder'));
-                w[I](callback);
-            } else {
-                callback();
-            }
-        }); // L - load
-    }
-
-    const synteticCick = e => {
-        process.env.DEBUG && c(delta(), 'creating syntetic click event for', e);
-        const event = new MouseEvent('click', {
-            view: e.view,
-            bubbles: true,
-            cancelable: true
-        });
-        Object.defineProperty(event, 'target', { writable: false, value: e.target });
-        return event;
-    }
-
-    const captureEvents = ['mouseover', 'mouseout', 'touchstart', 'touchmove', 'touchend', 'click'];
-    const capturedEvents = [];
-    const captureEvent = e => {
-        // let result = true;
-        if (e.target && ('dispatchEvent' in e.target)) {
-            // e.target.style.cursor = 'progress';
-            process.env.DEBUG && c(delta(), 'captured', e.type, e.target);
-            if (e.type === 'click') {
-                e.preventDefault();
-                e.stopPropagation();
-                // result = false;
-                capturedEvents.push(synteticCick(e));
-            } else if (e.type !== 'touchmove') {
-                capturedEvents.push(e);
-            }
-            e.target[sa](prefix + e.type, true);
-        }
-        // return result;
-    }
-
-    dispatcher.on('l', () => {
-        captureEvents.forEach(name => wOrigRemoveEventListener(name, captureEvent));
-        let e;
-        while (e = capturedEvents.shift()) {
-            var target = e.target;
-            if (target[ga](prefix + 'touchstart') && target[ga](prefix + 'touchend') && !target[ga](prefix + 'click')) {
-                if (target[ga](prefix + 'touchmove')) {
-                    process.env.DEBUG && c(delta(), ' touchmove happened, so not dispatching click to ', e.target);
-                } else {
-                    target[ra](prefix + 'touchmove');
-                    capturedEvents.push(synteticCick(e));
-                }
-                target[ra](prefix + 'touchstart');
-                target[ra](prefix + 'touchend');
-            }
-            process.env.DEBUG && c(delta(), ' dispatching ' + e.type + ' to ', e.target);
-            // e.target.style.removeProperty('cursor');
-            target.dispatchEvent(e);
-        }
+    dispatcher.on('i', () => {
+        process.env.DEBUG && c(delta(), separator, "lazy images loaded");
+        lazyImages = [];
+        d[r](lazybeforeunveil, lazybeforeunveilHandler);
     });
-
-    captureEvents.forEach(name => wOrigAddEventListener(name, captureEvent));
 
     // Starts the monitoring
     /*
@@ -608,5 +590,4 @@ const prefix = 'data-wpmeteor-';
     'setAttribute',
     'removeAttribute',
     'load',
-    'error',
-    ['mouseover', 'keydown', 'touchmove', 'touchend', 'wheel']);
+    'error');
