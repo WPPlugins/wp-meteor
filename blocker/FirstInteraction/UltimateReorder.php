@@ -105,6 +105,9 @@ class UltimateReorder extends Base
             $noOptimize = preg_match('/data-wpmeteor-nooptimize="true"/i', $tag);
             if ($isJavascript && !$hasSrc && !$noOptimize) {
                 // inline script
+                if (apply_filters('wpmeteor_exclude', $content, false)) {
+                    return preg_replace('/<script\b/', '<script data-wpmeteor-nooptimize="true"', $everything);
+                }
                 $result = $tag . "WPMETEOR[" . count($REPLACEMENTS) . "]WPMETEOR" . $closingTag;
                 $REPLACEMENTS[] = $content;
                 return $result;
@@ -121,12 +124,17 @@ class UltimateReorder extends Base
             if (!preg_match('/\s+data-src=/i', $result) 
                 && !preg_match('/data-wpmeteor-nooptimize="true"/i', $result)
                 && !preg_match('/data-rocketlazyloadscript=/i', $result)) {
-                // if (preg_match('/\s+src=([\'"])(.*?)\1/i', $result, $matches)) {
-                $hasSrc = preg_match('/\s+src=/i', $result, $matches);
+
+                $src = preg_match('/\s+src=([\'"])(.*?)\1/i', $result, $matches)
+                    ? $matches[2]
+                    : null;
                 $hasType = preg_match('/\s+type=/i', $result);
                 $isJavascript = !$hasType || preg_match('/\s+type=([\'"])text\/javascript\1/i', $result);
                 if ($isJavascript) {
-                    if ($hasSrc) {
+                    if ($src) {
+                        if (apply_filters('wpmeteor_exclude', $src, false)) {
+                            return $result;
+                        }
                         $result = preg_replace('/\s+src=/i', " data-src=", $result);
                     }
                     if ($hasType) {
@@ -138,14 +146,6 @@ class UltimateReorder extends Base
                 }
             }
             return preg_replace('/\s*data-wpmeteor-nooptimize="true"/i', '', $result);
-        }, $buffer);
-
-        // Fast Velocity Minify compatibility
-        $buffer = preg_replace_callback('/<link\b[^>]*?\s+rel=([\'"])stylesheet\1[^>]*?>/i', function ($matches) {
-            if (!preg_match('/<link\b[^>]*?\s+rel=([\'"])preload\1[^>]*?\s+rel=([\'"])stylesheet\1[^>]*?>/i', $matches[0])) {
-                return preg_replace('/\s+onload=/i', ' data-wpmeteor-onload=', $matches[0]);
-            }
-            return $matches[0];
         }, $buffer);
 
         $buffer = preg_replace_callback('/WPMETEOR\[(\d+)\]WPMETEOR/', function ($matches) use (&$REPLACEMENTS) {

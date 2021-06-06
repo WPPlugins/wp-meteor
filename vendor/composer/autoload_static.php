@@ -93,6 +93,7 @@ class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
         'WP_Meteor\\Backend\\SaveSettings' => __DIR__ . '/../..' . '/backend/SaveSettings.php',
         'WP_Meteor\\Backend\\SettingsPage' => __DIR__ . '/../..' . '/backend/SettingsPage.php',
         'WP_Meteor\\Blocker\\Base' => __DIR__ . '/../..' . '/blocker/Base.php',
+        'WP_Meteor\\Blocker\\Exclusions\\Compatibility' => __DIR__ . '/../..' . '/blocker/Exclusions/Compatibility.php',
         'WP_Meteor\\Blocker\\Extras\\MetaCharset' => __DIR__ . '/../..' . '/blocker/Extras/MetaCharset.php',
         'WP_Meteor\\Blocker\\FirstInteraction\\Base' => __DIR__ . '/../..' . '/blocker/FirstInteraction/Base.php',
         'WP_Meteor\\Blocker\\FirstInteraction\\UltimateReorder' => __DIR__ . '/../..' . '/blocker/FirstInteraction/UltimateReorder.php',

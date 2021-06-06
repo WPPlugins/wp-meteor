@@ -44,6 +44,7 @@ return array(
     'WP_Meteor\\Backend\\SaveSettings' => $baseDir . '/backend/SaveSettings.php',
     'WP_Meteor\\Backend\\SettingsPage' => $baseDir . '/backend/SettingsPage.php',
     'WP_Meteor\\Blocker\\Base' => $baseDir . '/blocker/Base.php',
+    'WP_Meteor\\Blocker\\Exclusions\\Compatibility' => $baseDir . '/blocker/Exclusions/Compatibility.php',
     'WP_Meteor\\Blocker\\Extras\\MetaCharset' => $baseDir . '/blocker/Extras/MetaCharset.php',
     'WP_Meteor\\Blocker\\FirstInteraction\\Base' => $baseDir . '/blocker/FirstInteraction/Base.php',
     'WP_Meteor\\Blocker\\FirstInteraction\\UltimateReorder' => $baseDir . '/blocker/FirstInteraction/UltimateReorder.php',

@@ -22,7 +22,6 @@
             <ul>
                 <li><a href="#settings" class="tab-handle"><?php esc_html_e('Settings', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <li><a href="#elementor" class="tab-handle"><?php esc_html_e('Elementor', WPMETEOR_TEXTDOMAIN); ?></a></li>
-                <li><a href="#extras" class="tab-handle"><?php esc_html_e('Extras', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <li><a href="#how-it-works" class="tab-handle"><?php esc_html_e('How it works', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <li><a href="#faq" class="tab-handle"><?php esc_html_e('FAQ', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <!-- <li><a href="#premium" class="tab-handle"><?php esc_html_e('GO PREMIUM', WPMETEOR_TEXTDOMAIN); ?></a></li> -->
@@ -38,12 +37,6 @@
             </div>
             <div id="elementor" class="tab">
                 <?php do_action(WPMETEOR_TEXTDOMAIN . '-backend-display-settings-elementor'); ?>
-                <div className="field">
-                    <input type="submit" name="submit" id="submit" class="button" value="Save Changes" />
-                </div>
-            </div>
-            <div id="extras" class="tab">
-                <?php do_action(WPMETEOR_TEXTDOMAIN . '-backend-display-settings-extras'); ?>
                 <div className="field">
                     <input type="submit" name="submit" id="submit" class="button" value="Save Changes" />
                 </div>
