@@ -25,8 +25,6 @@ class Compatibility extends \WP_Meteor\Blocker\Base
     {
         parent::__construct();
 
-        // error_log('installing filter');
-        // error_log(print_r((new \Exception())->getTraceAsString(), true));
         add_filter('wpmeteor_exclude', function ($content, $exclude) {
             // Fast Velocity Minify
             if (strpos($content, 'function fvmuag()') !== false) {

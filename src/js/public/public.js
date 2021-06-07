@@ -582,6 +582,13 @@ const prefix = 'data-wpmeteor-';
     });
     */
 
+    const origObjectDefineProperty = Object.defineProperty;
+    Object.defineProperty = (object, property, options) => {
+        if (object === w && (property === 'jQuery' || property === 'onload')) {
+            return ce('Denied window ' + property + ' redefinition');
+        }
+        return origObjectDefineProperty(object, property, options);
+    }
 })(window,
     document,
     'addEventListener',
