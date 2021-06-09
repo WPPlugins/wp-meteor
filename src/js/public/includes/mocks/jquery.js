@@ -46,15 +46,14 @@ export default class jQueryMock {
             Mock = override(window.jQuery);
         }
 
-        Object.defineProperties(window, {
-            'jQuery': {
-                get() {
-                    return Mock;
-                },
-                set(jQuery) {
-                    return Mock = override(jQuery);
-                }
-            }
+        Object.defineProperty(window, 'jQuery', {
+            get() {
+                return Mock;
+            },
+            set(jQuery) {
+                return Mock = override(jQuery);
+            },
+            // configurable: true
         });
 
         dispatcher.on('l', () => loaded = true);

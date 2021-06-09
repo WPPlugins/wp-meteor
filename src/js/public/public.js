@@ -2,8 +2,8 @@ import jQueryMock from './includes/mocks/jquery';
 import InteractionEvents from './includes/utils/interaction-events';
 import dispatcher from './includes/utils/dispatcher';
 import delta from './includes/utils/delta';
-import lazysizes from './includes/utils/lazysizes-core';
-import lazybg from './includes/utils/ls.bgset';
+// import lazysizes from './includes/utils/lazysizes-core';
+// import lazybg from './includes/utils/ls.bgset';
 import elementorAnimations from './includes/elementor/animations';
 import elementorPP from './includes/elementor/pp-menu';
 
@@ -15,8 +15,8 @@ const I = 'requestIdleCallback';
 const N = null;
 const c = process.env.DEBUG ? console.log : () => { };
 const ce = console.error;
-const lazyloaded = 'lazyloaded';
-const lazybeforeunveil = 'lazybeforeunveil';
+// const lazyloaded = 'lazyloaded';
+// const lazybeforeunveil = 'lazybeforeunveil';
 const prefix = 'data-wpmeteor-';
 
 (function (w, d, a, r, ga, sa, ra, L, E) {
@@ -123,7 +123,7 @@ const prefix = 'data-wpmeteor-';
                         const func = listeners[name][i];
                         // readystatechanges fires multiple time times on same 
                         // listener with different readyState, accounting for that
-                        const listenerKey = name + '::' + i + '::' + readyState; 
+                        const listenerKey = name + '::' + i + '::' + readyState;
                         if (!firedListeners[listenerKey]) {
                             firedListeners[listenerKey] = true;
                             try {
@@ -151,7 +151,7 @@ const prefix = 'data-wpmeteor-';
     dOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, d]));
     dOrigAddEventListener(RSC, (e) => eventQueue.push([e, d.readyState, d]));
     wOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, w]));
-    wOrigAddEventListener(L, (e) => eventQueue.push([e, d.readyState, w])); 
+    wOrigAddEventListener(L, (e) => eventQueue.push([e, d.readyState, w]));
 
     // there are two cases
     // 1. fi fires before window.load as resut of user interaction
@@ -163,7 +163,7 @@ const prefix = 'data-wpmeteor-';
         nextTick(iterate); // starts the iteration
     });
 
-    wOrigAddEventListener(L, () => { 
+    wOrigAddEventListener(L, () => {
         WindowLoaded = true;
         if (firstInteractionFired && !iterating) {
             // this might trigger L twice if iteration cycle hasn't finished yet
@@ -204,11 +204,11 @@ const prefix = 'data-wpmeteor-';
                     ce(e);
                 }
                 nextTick(iterate);
-            // not used
-            // } else if (element.loaded === 0) {
-            //     process.env.DEBUG && c(delta(), 'still waiting for', element.src)
-            //     element[a](L, iterate); // L = load
-            //     element[a](E, iterate); // E = error
+                // not used
+                // } else if (element.loaded === 0) {
+                //     process.env.DEBUG && c(delta(), 'still waiting for', element.src)
+                //     element[a](L, iterate); // L = load
+                //     element[a](E, iterate); // E = error
             } else {
                 // it might be wrongfully processed script by backend, eg type="application/ld+json" 
                 // and execution will stop here
@@ -231,6 +231,14 @@ const prefix = 'data-wpmeteor-';
                     fireQueuedEvents();
                     nextTick(iterate);
                 } else {
+                    // CloudFlare RocketLoader workaround
+                    if (w.RocketLazyLoadScripts) {
+                        try {
+                            RocketLazyLoadScripts.run();
+                        } catch(e) {
+                            ce(e);
+                        }
+                    }
                     // process.env.DEBUG && c('running emulatedWindowLoaded');
                     // technically, iterating = false is not needed
                     // as the only place where it is checked is inside window.load
@@ -255,7 +263,14 @@ const prefix = 'data-wpmeteor-';
         }
         newElement.bypass = true;
         newElement.type = 'text/javascript';
-        newElement.text = el.text;
+
+        // CloudFlare RocketLoader workaround
+        if ((el.text || "").match(/^\s*class RocketLazyLoadScripts/)) {
+            newElement.text = el.text.replace(/^\s*class RocketLazyLoadScripts/, 'window.RocketLazyLoadScripts=class').replace('RocketLazyLoadScripts.run();','');
+        } else {
+            newElement.text = el.text
+        }
+
         newElement[ra]('data-wpmeteor-after');
         return newElement;
     }
@@ -272,10 +287,10 @@ const prefix = 'data-wpmeteor-';
             process.env.DEBUG && c(delta(), "unblocked src", el[ga]('data-src'));
             const newElement = cloneScript(el);
 
-            const addEventListener = origAddEventListener 
+            const addEventListener = origAddEventListener
                 ? origAddEventListener.bind(newElement)
                 : newElement[a].bind(newElement);
-        
+
             if (callback) {
                 const f = () => nextTick(callback);
                 addEventListener(L, f);
@@ -521,57 +536,32 @@ const prefix = 'data-wpmeteor-';
     });
     */
 
-    let lazyImages = [];
-    let toLazyLoad = 1;
-    let lazyLoadedCount = -1;
-    const lazyloadedHandler = () => {
-        lazyLoadedCount++;
-        if (!--toLazyLoad) {
-            process.env.DEBUG && c(delta(), lazyloaded + " " + lazyLoadedCount + " images");
+    let imagesToLoad = 1;
+    let imagesLoadedCount = -1;
+    const imageLoadedHandler = () => {
+        imagesLoadedCount++;
+        if (!--imagesToLoad) {
+            process.env.DEBUG && c(delta(), "loaded " + imagesLoadedCount + " images");
             dispatcher.emit('i');
         }
     }
 
-    const lazybeforeunveilHandler = (e) => {
-        if (lazyImages.indexOf(e.target) === -1) {
-            process.env.DEBUG &&  c(delta(), e.target[ga]('data-src'));
-            toLazyLoad++;
-            lazyImages.push(e.target);
-            e.target[a](lazyloaded, lazyloadedHandler);
-            // giving 300ms to load image, otherwise firing lazyloadedHandler
-            setTimeout(() => { 
-                e.target[r](lazyloaded, lazyloadedHandler); 
-                lazyloadedHandler();
-            } , 300);
-        } else {
-            process.env.DEBUG && c(delta(),"duplicate lazy image", e.target[ga]('data-src'));
-        }
-    };
-    dOrigAddEventListener(lazybeforeunveil, lazybeforeunveilHandler);
-
-    if (!w._wpmnl) {
-        wOrigAddEventListener(L, () => {
-            const ls = lazysizes(w, d, Date, {
-                expand: 10,
-                expFactor: 1,
-                hFac: 1,
-                loadMode: 1,
-                ricTimeout: 50,
-                loadHidden: true,
-                init: false,
+    wOrigAddEventListener(L, () => {
+        nextTick(() => {
+            d.querySelectorAll('img').forEach(img => {
+                if (!img.complete && (img.currentSrc || img.src)) {
+                    // img.complete might change during the following block running time
+                    // so we can't rely on img.onload
+                    const image = new Image();
+                    image[a](L, imageLoadedHandler);
+                    image[a](E, imageLoadedHandler);
+                    image.src = img.currentSrc || img.src;
+                    imagesToLoad++;
+                }
             });
-            lazybg(w, d, ls);
-            ls.init();
+            imageLoadedHandler();
         });
-    }
-    // at the moment this event fires some lazy images should be enqueued
-    wOrigAddEventListener(L, lazyloadedHandler);
-
-    dispatcher.on('i', () => {
-        process.env.DEBUG && c(delta(), separator, "lazy images loaded");
-        lazyImages = [];
-        d[r](lazybeforeunveil, lazybeforeunveilHandler);
-    });
+    })
 
     // Starts the monitoring
     /*
@@ -584,11 +574,20 @@ const prefix = 'data-wpmeteor-';
 
     const origObjectDefineProperty = Object.defineProperty;
     Object.defineProperty = (object, property, options) => {
-        if (object === w && (property === 'jQuery' || property === 'onload')) {
-            return ce('Denied window ' + property + ' redefinition');
+        if (object === w && (['jQuery', 'onload'].indexOf(property) >= 0)
+            || (object === d || object === d.body) && ['readyState', 'write'].indexOf(property) >= 0) {
+            process.env.DEBUG && ce('Denied ' + (object.constructor || {}).name + ' ' + property + ' redefinition');
+            return object;
         }
         return origObjectDefineProperty(object, property, options);
     }
+
+    Object.defineProperties = (object, properties) => {
+        for (const i in properties) {
+            Object.defineProperty(object, i, properties[i]);
+        }
+        return object;
+    };
 })(window,
     document,
     'addEventListener',

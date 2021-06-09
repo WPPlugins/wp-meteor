@@ -58,44 +58,6 @@ class UltimateReorder extends Base
 
     public function frontend_rewrite($buffer, $settings)
     {
-        // start excluding native WP Rocket images lazyload
-        $buffer = preg_replace_callback('/<script\b([^>]*?)>(\s*window\.lazyLoadOptions\s*=)/i', function ($matches) {
-            list($tag, $attrs, $content) = $matches;
-            return "<script data-wpmeteor-nooptimize=\"true\" ${attrs}>${content}";
-        }, $buffer);
-        
-        $buffer = preg_replace_callback('/<script\b[^>]*?>/i', function ($matches) {
-            list ($tag) = $matches;
-            if (preg_match('/wp-rocket\/assets\/js\/lazyload\/[^\/]+\/lazyload\.min\.js/i', $tag)) {
-                return preg_replace('/<script/', '<script data-wpmeteor-nooptimize="true"', $tag);                
-            }
-            return $tag;
-        }, $buffer);
-        // end excluding native WP Rocket images lazyload
-
-        $NATIVE_LAZYLOAD = false;
-        // start excluding native Autoptimize images lazyload
-        $buffer = preg_replace_callback('/<script\b([^>]*?)>(\s*window\.lazySizesConfig\s*=)/i', function ($matches) use (&$NATIVE_LAZYLOAD)  {
-            $NATIVE_LAZYLOAD = true;
-            list($tag, $attrs, $content) = $matches;
-            return "<script data-wpmeteor-nooptimize=\"true\" ${attrs}>${content}";
-        }, $buffer);
-
-        $buffer = preg_replace_callback('/<script\b[^>]*?>/i', function ($matches) use (&$NATIVE_LAZYLOAD)  {
-            $NATIVE_LAZYLOAD = true;
-            list ($tag) = $matches;
-            if (preg_match('/autoptimize\/classes\/external\/js\/lazysizes\.min\.js/i', $tag)) {
-                return preg_replace('/<script/', '<script data-wpmeteor-nooptimize="true"', $tag);                
-            }
-            return $tag;
-        }, $buffer);
-        // end excluding nativeAutoptimize images lazyload
-
-        if ($NATIVE_LAZYLOAD == true) {
-            define('WPMETEOR_NATIVE_LAZYLOAD', true);
-            $buffer = preg_replace('/(<head\b[^>]*?>)/i', "\${1}<script " . constant('WPMETEOR_EXTRA_ATTRS') . " data-wpmeteor-nooptimize=\"true\">var _wpmnl=!0;</script>", $buffer);
-        }
-
         $REPLACEMENTS = [];
         $buffer = preg_replace_callback('/(<script\b[^>]*?>)(.*?)(<\/\s*script>)/is', function ($matches) use (&$REPLACEMENTS) {
             list($everything, $tag, $content, $closingTag) = $matches;
