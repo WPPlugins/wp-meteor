@@ -92,6 +92,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.1.4 - Tracking for natively lazyloaded images disabled
 2.1.3 - Getting rid of built-in lazyload handling in favor of native one. Refactoring
 2.1.2 - Cloudflare Rocket Loader compatibility fixes
 2.1.1 - Backend support for wpmeteor_exclude filter, also fixes Fast Velocity css preload in a different way [Issue](https://wordpress.org/support/topic/rendering-delay-with-google-fonts-and-autoptimize/)

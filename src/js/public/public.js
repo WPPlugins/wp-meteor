@@ -546,10 +546,25 @@ const prefix = 'data-wpmeteor-';
         }
     }
 
+    const isCloseToViewport = (el) => {
+        const rect = el.getBoundingClientRect();
+        const wheight = (window.innerHeight || document.documentElement.clientHeight);
+        const wwidth = (window.innerWidth || document.documentElement.clientWidth);
+        const ratio = 1; // 0.5 = extra half of viewport, 1 extra viewport
+        return (
+            rect.top >= -1 * wheight * ratio
+            && rect.left >= -1 * wwidth * ratio
+            && rect.bottom <= wheight * (1 + ratio)
+            && rect.right <= wwidth * (1 + ratio)
+        );
+    }
+
     wOrigAddEventListener(L, () => {
         nextTick(() => {
             d.querySelectorAll('img').forEach(img => {
-                if (!img.complete && (img.currentSrc || img.src)) {
+                if (!img.complete
+                    && (img.currentSrc || img.src)
+                    && (!(img.loading || '').toLowerCase() == 'lazy') || isCloseToViewport(img)) {
                     // img.complete might change during the following block running time
                     // so we can't rely on img.onload
                     const image = new Image();
