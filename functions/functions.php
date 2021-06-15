@@ -35,7 +35,7 @@ function wpmeteor_sanitive_recursively($value)
         }
         return $sanitized;
     } else {
-        return sanitize_text_field(wp_unslash($value));
+        return sanitize_textarea_field(wp_unslash($value));
     }
 }
 

@@ -81,6 +81,7 @@ class SaveSettings extends Base
         unset($settings['wpmeteor_action']);
         unset($settings['submit']);
         unset($settings['_wp_http_referer']);
+        $settings['v'] = WPMETEOR_VERSION;
 
         \wpmeteor_set_settings($settings);
         \wpdesk_wp_notice('Successfully saved!', 'success', true);

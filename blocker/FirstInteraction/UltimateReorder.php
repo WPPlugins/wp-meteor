@@ -58,6 +58,16 @@ class UltimateReorder extends Base
 
     public function frontend_rewrite($buffer, $settings)
     {
+        // Fast Velocity Minify Delay JS compatibility
+        if (is_plugin_active('fast-velocity-minify/fvm.php')) {
+            $buffer = preg_replace('/\s+type=([\'"])fvm-script-delay\1/i', ' type=\'text/javascript\'', $buffer);
+        }
+
+        if (is_plugin_active('wp-rocket/wp-rocket.php')) {
+            $buffer = preg_replace('/\s+type=([\'"])rocketlazyloadscript\1\s+data-rocket-type=([\'"])text\/javascript\2/i', ' type=\'text/javascript\'', $buffer);
+            // type="rocketlazyloadscript" data-rocket-type='text/javascript'
+        }
+
         $REPLACEMENTS = [];
         $buffer = preg_replace_callback('/(<script\b[^>]*?>)(.*?)(<\/\s*script>)/is', function ($matches) use (&$REPLACEMENTS) {
             list($everything, $tag, $content, $closingTag) = $matches;
@@ -67,7 +77,7 @@ class UltimateReorder extends Base
             $noOptimize = preg_match('/data-wpmeteor-nooptimize="true"/i', $tag);
             if ($isJavascript && !$hasSrc && !$noOptimize) {
                 // inline script
-                if (apply_filters('wpmeteor_exclude', $content, false)) {
+                if (apply_filters('wpmeteor_exclude', false, $content)) {
                     return preg_replace('/<script\b/', '<script data-wpmeteor-nooptimize="true"', $everything);
                 }
                 $result = $tag . "WPMETEOR[" . count($REPLACEMENTS) . "]WPMETEOR" . $closingTag;
@@ -94,7 +104,7 @@ class UltimateReorder extends Base
                 $isJavascript = !$hasType || preg_match('/\s+type=([\'"])text\/javascript\1/i', $result);
                 if ($isJavascript) {
                     if ($src) {
-                        if (apply_filters('wpmeteor_exclude', $src, false)) {
+                        if (apply_filters('wpmeteor_exclude', false, $src)) {
                             return $result;
                         }
                         $result = preg_replace('/\s+src=/i', " data-src=", $result);

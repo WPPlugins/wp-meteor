@@ -22,6 +22,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import Ultimate from './includes/ultimate.jsx';
 import Simple from './includes/simple.jsx';
+import Textarea from './includes/textarea.jsx';
 
 if (!NodeList.prototype[Symbol.iterator]) {
     // IE11 NodeList iterator;
@@ -70,6 +71,12 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     });
 
+    [...document.querySelectorAll('.textarea')].forEach(el => {
+        ReactDOM.render(
+            <Textarea prefix={el.dataset.prefix} title={el.dataset.title} settings={_wpmeteor.blockers[el.dataset.prefix]} />,
+            el
+        );
+    });
 
 });
 

@@ -80,6 +80,19 @@ Use `wpmeteor_enable` filter and return false to completely disable WP Meteor, s
 
 = How to exclude a script from optimization =
 
+Use `wpmeteor_exclude` filter, which accepts 2 arguments: $exclude and $content. $content variable contains either src attribute, or text content of the script tag. Return true if you want to exclude the script. Example:
+
+```
+add_filter('wpmeteor_exclude', function ($exclude, $content) {
+    if (preg_match('/yourscript\.js/', $content)) {
+        return true;
+    }
+    return $exclude;
+}, null, 2);
+```
+
+= How to exclude a script from optimization =
+
 I'm working on an UI for that, but meanwhile, you can use data-wpmeteor-nooptimize="true" script attribute to exclude it from optimization. You might also need to exclude jQuery if your excluded script relies on it, you've been warned!
 
 = Is it good for SEO? =
@@ -92,7 +105,8 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
-2.1.4 - Tracking for natively lazyloaded images disabled
+2.2.0 - UI to exclude scripts
+2.1.4 - Tracking for natively lazyloaded images improved
 2.1.3 - Getting rid of built-in lazyload handling in favor of native one. Refactoring
 2.1.2 - Cloudflare Rocket Loader compatibility fixes
 2.1.1 - Backend support for wpmeteor_exclude filter, also fixes Fast Velocity css preload in a different way [Issue](https://wordpress.org/support/topic/rendering-delay-with-google-fonts-and-autoptimize/)

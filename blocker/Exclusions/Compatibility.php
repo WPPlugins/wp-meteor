@@ -20,37 +20,40 @@ class Compatibility extends \WP_Meteor\Blocker\Base
     public $adminPriority = -1;
     public $priority = 100;
     public $defaultEnabled = true;
-    public $rocket_delay_js_script_regexp = '';
+    // public $rocket_delay_js_script_regexp = '';
 
     public function __construct()
     {
         parent::__construct();
 
-        add_filter('wpmeteor_exclude', function ($content, $exclude) {
-            // Fast Velocity Minify
-            if (strpos($content, 'function fvmuag(') !== false) {
-                return true;
+        add_filter('wpmeteor_exclude', function ($exclude, $content) {
+            if ($exclude) {
+                return $exclude;
             }
 
-            // Divi
-            if (strpos($content, 'function et_core_page_resource_fallback(') !== false) {
-                return true;
-            }
+            $scripts = [
+                'function fvmuag\(', // fast velocity minify
+                // 'function fvmloadscripts\(',  // fast velocity minify
+                'lazyLoadOptions', // autoptimize
+                'lazyLoadThumb', // rocket lazy load
+                'eio_lazy_vars', // ewww image optimizer
+                'lazyload\.min\.js', // most of the lazyloaders
+                'lazysizes\.min\.js',  // most of the lazyloaders
+                'wp-rocket/assets/js/lazyload/(.*)', // wp rocket
+                'function et_core_page_resource_fallback\(', // divi
+                'window.\$us === undefined',
+                'fusionNavIsCollapsed', // Avada
+                'smush-lazy-load\.min\.js', // smush
+                'document\.body\.classList\.remove\("no-js"\)',
+                'document\.documentElement\.className\.replace\(\s*\'no-js\',\s*\'js\'\s*\)',
+                'document\.documentElement\.className = \'js\'', // divi
+            ];
 
-            // WP Rocket Lazyload
-            if (
-                preg_match('/\blazyLoadOptions\s*=/', $content)
-                || preg_match('/\/lazyload\.min\.js/i', $content)
-            ) {
-                return true;
-            }
+            $regexp = '#(' . join("|", array_map(function ($script) {
+                return str_replace('#', '\#', $script);
+            }, $scripts)) . ')#';
 
-            // Autoptimize Lazyload
-            if (
-                preg_match('/\blazySizesConfig\s*=/', $content)
-                || preg_match('/\/lazysizes\.min\.js/i', $content)
-                || strpos('function wprRemoveCPCSS(', $content) !== false
-            ) {
+            if (preg_match($regexp, $content)) {
                 return true;
             }
 
@@ -59,7 +62,7 @@ class Compatibility extends \WP_Meteor\Blocker\Base
             /*
             if (
                 $this->rocket_delay_js_script_regexp
-                && !preg_match('#(' . $this->rocket_delay_js_script_regexp . ')#', $content)
+                && !preg_match($this->rocket_delay_js_script_regexp, $content)
             ) {
                 return true;
             }
@@ -69,13 +72,12 @@ class Compatibility extends \WP_Meteor\Blocker\Base
         }, null, 2);
 
         /*
-        add_filter('rocket_delay_js_scripts', function ($delay_js_scripts) {
+        add_filter('rocket_delay_js_exclusions', function ($delay_js_scripts) {
             if (!empty($delay_js_scripts)) {
                 foreach ((array) $delay_js_scripts as $i => $delay_js_script) {
                     $delay_js_scripts[$i] = preg_quote(str_replace('#', '\#', $delay_js_script), '#');
                 }
-
-                $this->rocket_delay_js_script_regexp = implode('|', $delay_js_scripts);
+                $this->rocket_delay_js_script_regexp = '#(' . join('|', $delay_js_scripts) . ')#';
             }
             return $delay_js_scripts;
         });

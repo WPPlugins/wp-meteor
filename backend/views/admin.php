@@ -21,6 +21,7 @@
         <div id="tabs" class="settings-tab">
             <ul>
                 <li><a href="#settings" class="tab-handle"><?php esc_html_e('Settings', WPMETEOR_TEXTDOMAIN); ?></a></li>
+                <li><a href="#exclusions" class="tab-handle"><?php esc_html_e('Exclusions', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <li><a href="#elementor" class="tab-handle"><?php esc_html_e('Elementor', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <li><a href="#how-it-works" class="tab-handle"><?php esc_html_e('How it works', WPMETEOR_TEXTDOMAIN); ?></a></li>
                 <li><a href="#faq" class="tab-handle"><?php esc_html_e('FAQ', WPMETEOR_TEXTDOMAIN); ?></a></li>
@@ -34,6 +35,12 @@
                 <p>
                     <a href="#how-it-works">Read more</a> on how it works
                 </p>
+            </div>
+            <div id="exclusions" class="tab">
+                <?php do_action(WPMETEOR_TEXTDOMAIN . '-backend-display-settings-exclusions'); ?>
+                <div className="field">
+                    <input type="submit" name="submit" id="submit" class="button" value="Save Changes" />
+                </div>
             </div>
             <div id="elementor" class="tab">
                 <?php do_action(WPMETEOR_TEXTDOMAIN . '-backend-display-settings-elementor'); ?>

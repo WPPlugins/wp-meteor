@@ -1,0 +1,17 @@
+.textarea ul {
+
+    .enabled {
+        display: block;
+        label {
+            [dir="rtl"] & {
+                padding-left: 4px;
+            }
+        }
+    }
+
+    textarea {
+        height: 200px;
+        width: 80vw;
+        white-space: pre-line;
+    }
+}

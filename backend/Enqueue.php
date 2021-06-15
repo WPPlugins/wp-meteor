@@ -35,6 +35,15 @@ class Enqueue extends Base
 				wpdesk_wp_notice('WP Meteor is disabled because of incompatibility with Nitropack Plugin.', 'error');
 			}
 		}
+		if (defined('WP_ROCKET_VERSION')) {
+			$wp_rocket_settings = get_option('wp_rocket_settings');
+			if (@$wp_rocket_settings['delay_js']) {
+				wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
+				$permanent = wpdesk_wp_notice_error('You can see the notice from <strong>WP Rocket</strong> about compatibility issues with <strong>WP Meteor</strong>, because you enabled <strong>\'Delay Javascript Execution\'</strong> feature in <strong>WP Rocket</strong>. <br>
+				You can get rid of both notices by disabling <strong>\'Delay Javascript Execution\'</strong> feature in <strong>WP Rocket</strong>, and use WP Meteor instead.<br>
+				Please compare the performance and developer console errors of both options and choose the one, that\'s best for you.');
+			}
+		}
 		\add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_styles'));
 		\add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
 	}
