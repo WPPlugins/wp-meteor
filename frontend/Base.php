@@ -38,6 +38,13 @@ abstract class Base extends Engine_Base
             return;
         }
 
+        if (defined('WP_ROCKET_VERSION')) {
+			$wp_rocket_settings = get_option('wp_rocket_settings');
+			if (@$wp_rocket_settings['delay_js']) {
+                return;
+            }
+        }
+
         add_action('wp', [$this, 'wp_hook'], $this->priority);
         // add_action('parse_query', [$this, 'parse_query_hook'], $this->priority);
 

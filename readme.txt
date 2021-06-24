@@ -80,20 +80,19 @@ Use `wpmeteor_enable` filter and return false to completely disable WP Meteor, s
 
 = How to exclude a script from optimization =
 
-Use `wpmeteor_exclude` filter, which accepts 2 arguments: $exclude and $content. $content variable contains either src attribute, or text content of the script tag. Return true if you want to exclude the script. Example:
+1. Use 'Exclude' tab to exclude scripts by matching src or inline content using regexp
+1. Use `wpmeteor_exclude` filter, which accepts 2 arguments: $exclude and $content. $content variable contains either src attribute, or text content of the script tag. Return true if you want to exclude the script. Example:
 
-```
+`
 add_filter('wpmeteor_exclude', function ($exclude, $content) {
     if (preg_match('/yourscript\.js/', $content)) {
         return true;
     }
     return $exclude;
 }, null, 2);
-```
+`
 
-= How to exclude a script from optimization =
-
-I'm working on an UI for that, but meanwhile, you can use data-wpmeteor-nooptimize="true" script attribute to exclude it from optimization. You might also need to exclude jQuery if your excluded script relies on it, you've been warned!
+Alternatively, you can use data-wpmeteor-nooptimize="true" script attribute to exclude it from optimization. 
 
 = Is it good for SEO? =
 
@@ -105,6 +104,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.1 - [Issue](https://plugintests.com/plugins/wporg/wp-meteor/2.2.0) fixed
 2.2.0 - UI to exclude scripts
 2.1.4 - Tracking for natively lazyloaded images improved
 2.1.3 - Getting rid of built-in lazyload handling in favor of native one. Refactoring

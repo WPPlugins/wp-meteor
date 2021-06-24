@@ -21,7 +21,7 @@ class Exclude extends \WP_Meteor\Blocker\Base
     public $priority = 99;
     public $tab = 'exclusions';
     public $title = 'Exclude scripts matching regexp from optimization';
-    public $description = "This is a good place to put your menus, hero area carousels, GA and GTM";
+    public $description = "Specify URLs or keywords or regular expressions, that can identify inline or src of javascript to be excluded from delaying execution (one per line). This is a good place to put your menus, hero area carousels, GA and GTM";
     public $defaultEnabled = false;
 
     public function __construct()

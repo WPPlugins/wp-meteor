@@ -59,14 +59,17 @@ class UltimateReorder extends Base
     public function frontend_rewrite($buffer, $settings)
     {
         // Fast Velocity Minify Delay JS compatibility
+        /*
         if (is_plugin_active('fast-velocity-minify/fvm.php')) {
             $buffer = preg_replace('/\s+type=([\'"])fvm-script-delay\1/i', ' type=\'text/javascript\'', $buffer);
         }
+        */
 
+        /*
         if (is_plugin_active('wp-rocket/wp-rocket.php')) {
             $buffer = preg_replace('/\s+type=([\'"])rocketlazyloadscript\1\s+data-rocket-type=([\'"])text\/javascript\2/i', ' type=\'text/javascript\'', $buffer);
             // type="rocketlazyloadscript" data-rocket-type='text/javascript'
-        }
+        }*/
 
         $REPLACEMENTS = [];
         $buffer = preg_replace_callback('/(<script\b[^>]*?>)(.*?)(<\/\s*script>)/is', function ($matches) use (&$REPLACEMENTS) {

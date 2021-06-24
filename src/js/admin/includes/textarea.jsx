@@ -28,7 +28,7 @@ export default class Textarea extends React.Component {
                         {this.props.settings.description
                             ? 
                             <>
-                                <span className="question-mark" data-tip={this.props.settings.description}>⍰</span>
+                                <div className="description">{this.props.settings.description}</div>
                                 <Tooltip effect="solid" html={true} border={true} className="tooltip"/>
                             </>
                             : null}

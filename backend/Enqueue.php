@@ -39,9 +39,7 @@ class Enqueue extends Base
 			$wp_rocket_settings = get_option('wp_rocket_settings');
 			if (@$wp_rocket_settings['delay_js']) {
 				wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
-				$permanent = wpdesk_wp_notice_error('You can see the notice from <strong>WP Rocket</strong> about compatibility issues with <strong>WP Meteor</strong>, because you enabled <strong>\'Delay Javascript Execution\'</strong> feature in <strong>WP Rocket</strong>. <br>
-				You can get rid of both notices by disabling <strong>\'Delay Javascript Execution\'</strong> feature in <strong>WP Rocket</strong>, and use WP Meteor instead.<br>
-				Please compare the performance and developer console errors of both options and choose the one, that\'s best for you.');
+				$permanent = wpdesk_wp_notice_error('<strong>WP Meteor</strong> is currently disabled, because <strong>\'Delay Javascript Execution\'</strong> is currently activated in <strong>WP Rocket</strong>. If you still want to use <strong>WP Meteor</strong>, please deactivate <strong>\'Delay Javascript Execution\'</strong> in <strong>WP Rocket</strong>');
 			}
 		}
 		\add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_styles'));
