@@ -21,7 +21,7 @@ export default class InteractionEvents {
         let firstInteractionFired = false;
         let firstInteractionTimeout = false;
         const onFirstInteraction = (e) => {
-            process.env.DEBUG && c(delta(), separator, "firstInteraction event MAYBE fired");
+            process.env.DEBUG && c(delta(), separator, "firstInteraction event MAYBE fired", (e || {}).type);
             if (!firstInteractionFired) {
                 process.env.DEBUG && c(delta(), separator, "firstInteraction fired");
                 firstInteractionFired = true;
@@ -90,6 +90,8 @@ export default class InteractionEvents {
                     }
                     target[ra](prefix + 'touchstart');
                     target[ra](prefix + 'touchend');
+                } else {
+                    target[ra](prefix + e.type);
                 }
                 process.env.DEBUG && c(delta(), ' dispatching ' + e.type + ' to ', e.target);
                 // e.target.style.removeProperty('cursor');
@@ -97,12 +99,14 @@ export default class InteractionEvents {
             }
         });
 
-        d[a](DCL, () => {
+        const installFirstInteractionListeners = () => {
             process.env.DEBUG && c(delta(), separator, "installing firstInteraction listeners");
             interactionEvents.forEach(event => d.body[a](event, onFirstInteraction, listenerOptions))
 
             process.env.DEBUG && c(delta(), separator, "installing mouse event listeners");
             captureEvents.forEach(name => w[a](name, captureEvent));
-        });
+            d[r](DCL, installFirstInteractionListeners);
+        }
+        d[a](DCL, installFirstInteractionListeners);
     }
 }

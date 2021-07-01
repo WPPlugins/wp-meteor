@@ -76,7 +76,7 @@ Though the preview is not perfect, as fonts and images might be (and will be) mi
 
 = How to exclude a page from optimization =
 
-Use `wpmeteor_enable` filter and return false to completely disable WP Meteor, see [Issue](https://wordpress.org/support/topic/exclude-a-script-from-lazy-load/) for an example
+Use `wpmeteor_enabled` filter and return false to completely disable WP Meteor, see [Issue](https://wordpress.org/support/topic/exclude-a-script-from-lazy-load/) for an example
 
 = How to exclude a script from optimization =
 
@@ -104,6 +104,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.2 - CloudFlare RocketLoader compatibility [Issue](https://wordpress.org/support/topic/not-clickable-menu-links-and-products/) fixed
 2.2.1 - [Issue](https://plugintests.com/plugins/wporg/wp-meteor/2.2.0) fixed
 2.2.0 - UI to exclude scripts
 2.1.4 - Tracking for natively lazyloaded images improved

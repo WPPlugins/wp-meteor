@@ -10,7 +10,7 @@
  * Plugin Name:     WP Meteor
  * Plugin URI:      https://wp-meteor.com/
  * Description:     Improves your page speed, even on top of your existing optimizations
- * Version:         2.2.1
+ * Version:         2.2.2
  * Author:          Aleksandr Guidrevitch
  * Author URI:      https://wp-meteor.com/
  * Text Domain:     wp-meteor
@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
 	die('We\'re sorry, but you can not directly access this file.');
 }
 
-define('WPMETEOR_VERSION', '2.2.1');
+define('WPMETEOR_VERSION', '2.2.2');
 define('WPMETEOR_TEXTDOMAIN', 'wp-meteor');
 define('WPMETEOR_NAME', 'WP Meteor');
 define('WPMETEOR_PLUGIN_ROOT', plugin_dir_path(__FILE__));
@@ -55,6 +55,13 @@ if (version_compare(PHP_VERSION, '5.6.0', '<=')) {
 }
 
 $wp_meteor_libraries = require_once WPMETEOR_PLUGIN_ROOT . 'vendor/autoload.php';
+
+// ensure is_plugin_active() exists (not exists on frontend)
+/*
+if (!function_exists('is_plugin_active')) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+*/
 
 require_once WPMETEOR_PLUGIN_ROOT . 'functions/functions.php';
 

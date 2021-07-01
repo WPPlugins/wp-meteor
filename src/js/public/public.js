@@ -148,29 +148,45 @@ const prefix = 'data-wpmeteor-';
         toDelete.forEach(name => { delete listeners[name] });
     }
 
-    dOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, d]));
-    dOrigAddEventListener(RSC, (e) => eventQueue.push([e, d.readyState, d]));
-    wOrigAddEventListener(DCL, (e) => eventQueue.push([e, d.readyState, w]));
-    wOrigAddEventListener(L, (e) => eventQueue.push([e, d.readyState, w]));
+    dOrigAddEventListener(DCL, (e) => {
+        process.env.DEBUG && c(delta(), "enqueued document " + DCL);
+        eventQueue.push([e, d.readyState, d])
+    });
+    dOrigAddEventListener(RSC, (e) => {
+        process.env.DEBUG && c(delta(), "enqueued document " + RSC);
+        eventQueue.push([e, d.readyState, d])
+    });
+    wOrigAddEventListener(DCL, (e) => {
+        process.env.DEBUG && c(delta(), "enqueued window " + DCL);
+        eventQueue.push([e, d.readyState, w])
+    });
+    wOrigAddEventListener(L, (e) => {
+        process.env.DEBUG && c(delta(), "enqueued window " + L);
+        eventQueue.push([e, d.readyState, w])
+    });
 
     // there are two cases
-    // 1. fi fires before window.load as resut of user interaction
-    // 2. window.load fires before fi as
+    // 1. fi fires before window.load as a resut of user interaction
+    // 2. window.load fires before fi - 3rd party scripts might trigger it manually
     dispatcher.on('fi', () => {
-        process.env.DEBUG && c(delta(), separator, "starting iterating");
+        process.env.DEBUG && c(delta(), separator, "starting iterating on first interaction");
         firstInteractionFired = true;
         iterating = true;
         nextTick(iterate); // starts the iteration
     });
 
-    wOrigAddEventListener(L, () => {
+    const startIterating = () => {
         WindowLoaded = true;
+        // this might trigger L twice if iteration cycle hasn't finished yet
+        // and it fires inside a cycle causing various side effects
+        // double checking on that
         if (firstInteractionFired && !iterating) {
-            // this might trigger L twice if iteration cycle hasn't finished yet
-            // and it fires inside a cycle causing
+            process.env.DEBUG && c(delta(), separator, "starting iterating on window.load");
             nextTick(iterate);
         }
-    });
+        wOrigRemoveEventListener(L, startIterating);
+    }
+    wOrigAddEventListener(L, startIterating);
 
     // currently InteractionEvents listens for imagesloaded ('i') event, but if I get rid of it
     // then the order will matter - it is important to install InteractionEvents after window.load tracking setup
@@ -559,7 +575,7 @@ const prefix = 'data-wpmeteor-';
         );
     }
 
-    wOrigAddEventListener(L, () => {
+    const registerImages = () => {
         nextTick(() => {
             d.querySelectorAll('img').forEach(img => {
                 if (!img.complete
@@ -576,7 +592,9 @@ const prefix = 'data-wpmeteor-';
             });
             imageLoadedHandler();
         });
-    })
+        wOrigRemoveEventListener(L, registerImages);
+    }
+    wOrigAddEventListener(L, registerImages)
 
     // Starts the monitoring
     /*
