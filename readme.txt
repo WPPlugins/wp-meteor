@@ -9,9 +9,11 @@ Requires PHP: 5.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-WP Meteor is a completely new way of optimizing your page speed. It works even on top of your existing optimizations.
+2x-5x improvement in your Page Speed score. A completely new way of optimizing your page speed.
 
 == Description ==
+
+[![WP compatibility](https://plugintests.com/plugins/wporg/wp-meteor/wp-badge.svg)](https://plugintests.com/plugins/wporg/wp-meteor/latest) [![PHP compatibility](https://plugintests.com/plugins/wporg/wp-meteor/php-badge.svg)](https://plugintests.com/plugins/wporg/wp-meteor/latest)
 
 WP Meteor is a completely new way of optimizing your page speed. It works even on top of your existing optimizations, including:
 
@@ -104,6 +106,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.3 - Readme updated
 2.2.2 - CloudFlare RocketLoader compatibility [Issue](https://wordpress.org/support/topic/not-clickable-menu-links-and-products/) fixed
 2.2.1 - [Issue](https://plugintests.com/plugins/wporg/wp-meteor/2.2.0) fixed
 2.2.0 - UI to exclude scripts
