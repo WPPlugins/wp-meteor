@@ -24,6 +24,9 @@ class Enqueue extends Base
         \add_filter('rocket_excluded_inline_js_content', [$this, 'exclude_js']);
         // Autoptimize compatibility
         \add_filter('autoptimize_filter_js_exclude', [$this, 'exclude_js']);
+        \add_filter('swift_performance_option_exclude-inline-scripts', function ($scripts) {
+            return array_merge((array) $scripts, ['_wpmeteor=']);
+        });
     }
 
     public function exclude_js($excluded_js)

@@ -20,6 +20,9 @@ class EnqueueIERedirect extends Base
     public function register()
     {
         \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', [$this, 'inject'], 1, 2);
+        \add_filter('swift_performance_option_exclude-inline-scripts', function ($scripts) {
+            return array_merge((array) $scripts, ['wpmeteordisable=1']);
+        });
     }
 
     public function inject($buffer, $settings)
