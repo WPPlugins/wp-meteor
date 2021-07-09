@@ -53,14 +53,8 @@ abstract class Base
         \add_filter(WPMETEOR_TEXTDOMAIN . '-backend-adjust-wpmeteor', array($this, 'backend_adjust_wpmeteor'), $this->priority, 2);
         \add_filter(WPMETEOR_TEXTDOMAIN . '-backend-save-settings', array($this, 'backend_save_settings'), $this->priority, 2);
 
-        // \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-adjust-wpmeteor', array($this, 'frontend_load_settings'), $this->priority, 2);
         $settings = \wpmeteor_get_settings();
-        // if (@$settings[$this->id]['enabled'] && (!$this->disabledInUltimateMode || !@$settings['ultimate-reorder']['enabled'])) {
-            \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-adjust-wpmeteor', array($this, 'frontend_adjust_wpmeteor'), $this->priority, 2);
-            if (method_exists($this, 'frontend_rewrite')) {
-                \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', array($this, 'frontend_rewrite'), $this->priority, 2);
-            }
-        // }
+        \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-adjust-wpmeteor', array($this, 'frontend_adjust_wpmeteor'), $this->priority, 2);
     }
 
     abstract public function load_settings($settings);

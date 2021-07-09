@@ -27,6 +27,12 @@ class UltimateReorder extends Base
 
     public $pattern = [['.*', '']];
 
+    public function initialize()
+    {
+        parent::initialize();
+        \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', [$this, 'frontend_rewrite'], $this->priority, 2);
+    }
+
     public function backend_display_settings()
     {
         echo '<div id="' . $this->id . '" class="ultimate"
@@ -72,23 +78,35 @@ class UltimateReorder extends Base
         }*/
 
         $REPLACEMENTS = [];
-        $buffer = preg_replace_callback('/(<script\b[^>]*?>)(.*?)(<\/\s*script>)/is', function ($matches) use (&$REPLACEMENTS) {
-            list($everything, $tag, $content, $closingTag) = $matches;
-            $hasSrc = preg_match('/\s+src=/i', $tag, $matches);
-            $hasType = preg_match('/\s+type=/i', $tag);
-            $isJavascript = !$hasType || preg_match('/\s+type=([\'"])text\/javascript\1/i', $tag);
-            $noOptimize = preg_match('/data-wpmeteor-nooptimize="true"/i', $tag);
-            if ($isJavascript && !$hasSrc && !$noOptimize) {
-                // inline script
-                if (apply_filters('wpmeteor_exclude', false, $content)) {
-                    return preg_replace('/<script\b/', '<script data-wpmeteor-nooptimize="true"', $everything);
+        $searchOffset = 0;
+        while (preg_match('/<script\b[^>]*?>/is', $buffer, $matches, PREG_OFFSET_CAPTURE, $searchOffset)) {
+            $offset = $matches[0][1];
+            $searchOffset = $offset + 1;
+            if (preg_match('/<\/\s*script>/is', $buffer, $endMatches, PREG_OFFSET_CAPTURE, $matches[0][1])) {
+                $len = $endMatches[0][1] - $matches[0][1] + strlen($endMatches[0][0]);
+                $everything = substr($buffer, $matches[0][1], $len);
+                $tag = $matches[0][0];
+                $closingTag = $endMatches[0][0];
+
+                $hasSrc = preg_match('/\s+src=/i', $tag);
+                $hasType = preg_match('/\s+type=/i', $tag);
+                $shouldReplace = !$hasType || preg_match('/\s+type=([\'"])text\/(javascript|html|template)\1/i', $tag);
+                $noOptimize = preg_match('/data-wpmeteor-nooptimize="true"/i', $tag);
+                if ($shouldReplace && !$hasSrc && !$noOptimize) {
+                    // inline script
+                    $content = substr($buffer, $matches[0][1] + strlen($matches[0][0]), $endMatches[0][1] - $matches[0][1] - strlen($matches[0][0]));
+                    if (apply_filters('wpmeteor_exclude', false, $content)) {
+                        $replacement = preg_replace('/^<script\b/i', '<script data-wpmeteor-nooptimize="true"', $everything);
+                        $buffer = substr_replace($buffer, $replacement, $offset, $len);
+                        continue;
+                    }
+                    $replacement = $tag . "WPMETEOR[" . count($REPLACEMENTS) . "]WPMETEOR" . $closingTag;
+                    $REPLACEMENTS[] = $content;
+                    $buffer = substr_replace($buffer, $replacement, $offset, $len);
+                    continue;
                 }
-                $result = $tag . "WPMETEOR[" . count($REPLACEMENTS) . "]WPMETEOR" . $closingTag;
-                $REPLACEMENTS[] = $content;
-                return $result;
             }
-            return $everything;
-        }, $buffer);
+        }
 
         $buffer = preg_replace_callback('/<script\b[^>]*?>/i', function ($matches) {
             list($tag) = $matches;

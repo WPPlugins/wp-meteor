@@ -88,14 +88,15 @@ abstract class Base extends Engine_Base
             return;
         }
 
-        if (class_exists('\Elementor\Plugin') && \Elementor\Plugin::$instance->editor->is_edit_mode()) {
-            $this->canRewrite = false;
-            return;
-        }
-
-        if (class_exists('\Elementor\Plugin') && \Elementor\Plugin::$instance->preview->is_preview_mode()) {
-            $this->canRewrite = false;
-            return;
+        if (class_exists('\Elementor\Plugin') && \Elementor\Plugin::$instance) {
+            if (\Elementor\Plugin::$instance->editor && \Elementor\Plugin::$instance->editor->is_edit_mode()) {
+                $this->canRewrite = false;
+                return;
+            }
+            if (\Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_edit_mode()) {
+                $this->canRewrite = false;
+                return;
+            }
         }
 
         if (class_exists('\FLBuilderModel') && \FLBuilderModel::is_builder_active()) {
@@ -109,6 +110,11 @@ abstract class Base extends Engine_Base
         }
 
         if (function_exists('et_core_is_builder_used_on_current_request') && \et_core_is_builder_used_on_current_request()) {
+            $this->canRewrite = false;
+            return;
+        }
+
+        if (class_exists('Fusion_App') && ($instance = \Fusion_App::get_instance()) && $instance->is_builder) {
             $this->canRewrite = false;
             return;
         }
