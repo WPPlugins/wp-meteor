@@ -93,7 +93,7 @@ abstract class Base extends Engine_Base
                 $this->canRewrite = false;
                 return;
             }
-            if (\Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_edit_mode()) {
+            if (\Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode()) {
                 $this->canRewrite = false;
                 return;
             }
