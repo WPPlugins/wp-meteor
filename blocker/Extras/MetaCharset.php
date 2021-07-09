@@ -21,6 +21,12 @@ class MetaCharset extends \WP_Meteor\Blocker\Base
     public $priority = 100;
     public $defaultEnabled = true;
 
+    public function initialize()
+    {
+        parent::initialize();
+        \add_filter(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', [$this, 'frontend_rewrite'], $this->priority, 2);
+    }
+
     public function backend_display_settings()
     {
     }

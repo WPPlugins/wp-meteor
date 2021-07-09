@@ -47,6 +47,7 @@ class Compatibility extends \WP_Meteor\Blocker\Base
                 'document\.body\.classList\.remove\("no-js"\)',
                 'document\.documentElement\.className\.replace\(\s*\'no-js\',\s*\'js\'\s*\)',
                 'document\.documentElement\.className = \'js\'', // divi
+                'js-agent\.newrelic\.com', // newrelic
             ];
 
             $regexp = '#(' . join("|", array_map(function ($script) {
