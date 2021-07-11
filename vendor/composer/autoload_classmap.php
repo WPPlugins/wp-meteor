@@ -55,8 +55,5 @@ return array(
     'WP_Meteor\\Engine\\Initialize' => $baseDir . '/engine/Initialize.php',
     'WP_Meteor\\Engine\\Is_Methods' => $baseDir . '/engine/Is_Methods.php',
     'WP_Meteor\\Frontend\\Base' => $baseDir . '/frontend/Base.php',
-    'WP_Meteor\\Frontend\\Enqueue' => $baseDir . '/frontend/Enqueue.php',
-    'WP_Meteor\\Frontend\\EnqueueBlocker' => $baseDir . '/frontend/EnqueueBlocker.php',
-    'WP_Meteor\\Frontend\\EnqueueIERedirect' => $baseDir . '/frontend/EnqueueIERedirect.php',
     'WP_Meteor\\Frontend\\Rewrite' => $baseDir . '/frontend/Rewrite.php',
 );

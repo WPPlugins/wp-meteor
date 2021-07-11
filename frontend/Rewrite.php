@@ -16,7 +16,7 @@ namespace WP_Meteor\Frontend;
  */
 class Rewrite extends Base
 {
-    public $priority = -3;
+    public $priority = 10;
     /**
      * Initialize the class.
      *
@@ -31,6 +31,36 @@ class Rewrite extends Base
         } else {
             \add_action('init', [$this, 'buffer_start'], $this->priority);
         }
+
+        // WP-Rocket compatibility
+        \add_filter('rocket_excluded_inline_js_content', [$this, 'exclude_js_array']);
+        // Autoptimize compatibility
+        \add_filter('autoptimize_filter_js_exclude', [$this, 'exclude_js_string']); // does it expect regexps?
+        // Swift Performance compatibility
+        \add_filter('swift_performance_option_exclude-inline-scripts', [$this, 'exclude_js_array']);
+    }
+
+    public function exclude_js_array($excluded_js)
+    {
+        // regexps !
+        return array_merge((array) $excluded_js, [
+            '_wpmeteor=',
+            '_wpmeteor\.',
+            'wpmeteordisable=1',
+        ]);
+    }
+
+    public function exclude_js_string($excluded_js)
+    {
+        if (is_array($excluded_js)) {
+            return $this->exclude_js_array($excluded_js);
+        }
+        // strings !
+        return $excluded_js . "," . join(',', [
+            '_wpmeteor=',
+            '_wpmeteor.',
+            'wpmeteordisable=1',
+        ]) . ",";
     }
 
     public function buffer_start()
@@ -50,7 +80,27 @@ class Rewrite extends Base
         if (!$this->canRewrite)
             return $buffer;
 
-        $buffer = \apply_filters(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', $buffer, \wpmeteor_get_settings());
-        return preg_replace('/<\/html>/i', "</html>\n<!-- Optimized with WP Meteor free Wordpress plugin https://wordpress.org/plugins/wp-meteor/ -->", $buffer);
+        /* settings */
+        $_wpmeteor = \apply_filters(WPMETEOR_TEXTDOMAIN . '-frontend-adjust-wpmeteor', [], \wpmeteor_get_settings());
+        $_wpmeteor['v'] = WPMETEOR_VERSION;
+        /* /settings */
+
+        /* blocker */
+        if (preg_match('/wpmeteordebug/', $_SERVER['QUERY_STRING'])) {
+            $script = file_get_contents(__DIR__ . '/../assets/js/public/public-debug.js');
+            $script = preg_replace('/\/\/# sourceMappingURL=public-debug.js.map/', '//# sourceMappingURL=' . \plugins_url('assets/js/public/public-debug.js.map', WPMETEOR_PLUGIN_ABSOLUTE), $script);
+        } else {
+            $script = file_get_contents(__DIR__ . '/../assets/js/public/public.js');
+            $script = preg_replace('/\/\/# sourceMappingURL=public.js.map/', '', $script);
+        }
+        /* /blocker */
+
+        /* ie redirect */
+        $ieredirect = file_get_contents(__DIR__ . '/../assets/js/public/ie-redirect.js');
+        /* /ie redirect */
+
+        $tag = "<script data-wpmeteor-nooptimize=\"true\"" . (constant('WPMETEOR_EXTRA_ATTRS') || ""). ">";
+        $buffer = preg_replace('/(<head\b[^>]*?>)/', "\${1}<!-- Optimized with WP Meteor v" . WPMETEOR_VERSION . " - https://wordpress.org/plugins/wp-meteor/ -->${tag}var _wpmeteor=" . json_encode($_wpmeteor) . ";${ieredirect};</script>${tag}${script}</script>", $buffer, 1);
+        return \apply_filters(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', $buffer, \wpmeteor_get_settings());
     }
 }

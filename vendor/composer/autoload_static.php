@@ -104,9 +104,6 @@ class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
         'WP_Meteor\\Engine\\Initialize' => __DIR__ . '/../..' . '/engine/Initialize.php',
         'WP_Meteor\\Engine\\Is_Methods' => __DIR__ . '/../..' . '/engine/Is_Methods.php',
         'WP_Meteor\\Frontend\\Base' => __DIR__ . '/../..' . '/frontend/Base.php',
-        'WP_Meteor\\Frontend\\Enqueue' => __DIR__ . '/../..' . '/frontend/Enqueue.php',
-        'WP_Meteor\\Frontend\\EnqueueBlocker' => __DIR__ . '/../..' . '/frontend/EnqueueBlocker.php',
-        'WP_Meteor\\Frontend\\EnqueueIERedirect' => __DIR__ . '/../..' . '/frontend/EnqueueIERedirect.php',
         'WP_Meteor\\Frontend\\Rewrite' => __DIR__ . '/../..' . '/frontend/Rewrite.php',
     );
 
