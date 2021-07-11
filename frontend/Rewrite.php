@@ -99,7 +99,7 @@ class Rewrite extends Base
         $ieredirect = file_get_contents(__DIR__ . '/../assets/js/public/ie-redirect.js');
         /* /ie redirect */
 
-        $tag = "<script data-wpmeteor-nooptimize=\"true\"" . (constant('WPMETEOR_EXTRA_ATTRS') || ""). ">";
+        $tag = "<script data-wpmeteor-nooptimize=\"true\" " . (constant('WPMETEOR_EXTRA_ATTRS') ?: ""). ">";
         $buffer = preg_replace('/(<head\b[^>]*?>)/', "\${1}<!-- Optimized with WP Meteor v" . WPMETEOR_VERSION . " - https://wordpress.org/plugins/wp-meteor/ -->${tag}var _wpmeteor=" . json_encode($_wpmeteor) . ";${ieredirect};</script>${tag}${script}</script>", $buffer, 1);
         return \apply_filters(WPMETEOR_TEXTDOMAIN . '-frontend-rewrite', $buffer, \wpmeteor_get_settings());
     }
