@@ -106,6 +106,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.9 - Bugfix
 2.2.8 - Memory usage optimization
 2.2.7 - [Elementor error fixed](https://wordpress.org/support/topic/critical-error-with-elementor-2/)
 2.2.6 - [Newrelic forced exclusion](https://wordpress.org/support/topic/gravity-forms-cannot-be-submitted/)

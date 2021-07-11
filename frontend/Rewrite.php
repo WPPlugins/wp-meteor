@@ -16,7 +16,7 @@ namespace WP_Meteor\Frontend;
  */
 class Rewrite extends Base
 {
-    public $priority = 10;
+    public $priority = -3;
     /**
      * Initialize the class.
      *
