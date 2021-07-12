@@ -106,6 +106,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.11 - [Meta Slider support](https://wordpress.org/support/topic/meta-slider-support/) and general compatibility improvements
 2.2.10 - Bugfix
 2.2.9 - Bugfix
 2.2.8 - Memory usage optimization

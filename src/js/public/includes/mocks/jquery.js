@@ -1,6 +1,8 @@
 import dispatcher from '../utils/dispatcher';
 import delta from '../utils/delta';
 const c = process.env.DEBUG ? console.log : () => {};
+const d = document;
+const DCL = 'DOMContentLoaded';
 
 /**
  * class name should not match mocked object
@@ -19,9 +21,9 @@ export default class jQueryMock {
                 // can't use () => {} as it binds to different this
                 const enqueue = function (func) {
                     process.env.DEBUG && c(delta(), 'enqueued jQuery(func)', func);
-                    document.addEventListener('DOMContentLoaded', e => { 
+                    d.addEventListener(DCL, e => { 
                         process.env.DEBUG && c(delta(), 'running enqueued jQuery function', func);
-                        func.bind(document)(jQuery, e);
+                        func.bind(d)(jQuery, e);
                     });
                     return this;
                 };
@@ -38,6 +40,21 @@ export default class jQueryMock {
                     setTimeout(() => dispatcher.emit.bind(dispatcher, 'r'));
                 });
                 */
+
+                const trigger = jQuery.fn.trigger;
+                const queue = [];
+                jQuery.fn.trigger = function trigger(...args) {
+                    queue.push([this, args]);
+                    return this;
+                }
+                d.addEventListener(DCL, e => {
+                    let event;
+                    jQuery.fn.trigger = trigger;
+                    while (event = queue.shift()) {
+                        process.env.DEBUG && c(delta(), "dispatching jQuery event", ...event)
+                        trigger.apply(...event);
+                    }
+                });
             }
             return jQuery;
         }
