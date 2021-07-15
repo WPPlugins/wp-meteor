@@ -120,23 +120,24 @@ const prefix = 'data-wpmeteor-';
                     d.readyState = readyState;
                     // listeners[name].forEach doesn't work as the listeners might be added 
                     // during the loop
-                    const copy = [...listeners[name]];
-                    for (let i = 0; i < copy.length; i++) {
-                        const func = copy[i];
-                        // readystatechanges fires multiple time times on same 
-                        // listener with different readyState, accounting for that
-                        const listenerKey = name + '::' + i + '::' + readyState;
-                        if (!firedListeners[listenerKey]) {
-                            firedListeners[listenerKey] = true;
-                            try {
-                                process.env.DEBUG && c(delta(), 'firing ' + event.type + '(' + d.readyState + ') for', func.prototype ? func.prototype.constructor : func);
-                                if (!func.hasOwnProperty('prototype') || func.prototype.constructor === func) {
-                                    func.bind(context)(event);
-                                } else {
-                                    func(event);
+                    for (let i = 0; i < listeners[name].length; i++) {
+                        const func = listeners[name][i];
+                        if (func) {
+                            // readystatechanges fires multiple time times on same 
+                            // listener with different readyState, accounting for that
+                            const listenerKey = name + '::' + i + '::' + readyState;
+                            if (!firedListeners[listenerKey]) {
+                                firedListeners[listenerKey] = true;
+                                try {
+                                    process.env.DEBUG && c(delta(), 'firing ' + event.type + '(' + d.readyState + ') for', func.prototype ? func.prototype.constructor : func);
+                                    if (!func.hasOwnProperty('prototype') || func.prototype.constructor === func) {
+                                        func.bind(context)(event);
+                                    } else {
+                                        func(event);
+                                    }
+                                } catch (e) {
+                                    ce(e, func);
                                 }
-                            } catch (e) {
-                                ce(e, func);
                             }
                         }
                     };
@@ -358,7 +359,10 @@ const prefix = 'data-wpmeteor-';
     d[r] = (event, func) => {
         if (event === DCL) {
             const name = documentEventPrefix + event;
-            listeners[name] = (listeners[name] || []).filter(f => f !== func);
+            const pos = (listeners[name] || []).indexOf(func);
+            if (pos >= 0) {
+                listeners[name][pos] = undefined;
+            }
         }
         return dOrigRemoveEventListener(event, func);
     };
@@ -514,7 +518,10 @@ const prefix = 'data-wpmeteor-';
     w[r] = (event, func) => {
         if (event === L) { // L = load
             const name = event === DCL ? documentEventPrefix + event : windowEventPrefix + event;
-            listeners[name] = (listeners[name] || []).filter(f => f !== func);
+            const pos = (listeners[name] || []).indexOf(func);
+            if (pos >= 0) {
+                listeners[name][pos] = undefined;
+            }
         }
         return wOrigRemoveEventListener(event, func);
     };

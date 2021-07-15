@@ -106,6 +106,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.13 - Bugfix in event queue management introduced in 2.2.12
 2.2.12 - Important bugfix in event queue management
 2.2.11 - [Meta Slider support](https://wordpress.org/support/topic/meta-slider-support/) and general compatibility improvements
 2.2.10 - Bugfix
