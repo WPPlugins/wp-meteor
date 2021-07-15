@@ -41,6 +41,7 @@ export default class jQueryMock {
                 });
                 */
 
+                /*
                 const trigger = jQuery.fn.trigger;
                 const queue = [];
                 jQuery.fn.trigger = function trigger(...args) {
@@ -55,6 +56,7 @@ export default class jQueryMock {
                         trigger.apply(...event);
                     }
                 });
+                */
             }
             return jQuery;
         }

@@ -109,6 +109,7 @@ const prefix = 'data-wpmeteor-';
     const firedListeners = {}
     const fireQueuedEvents = () => {
         const toDelete = []
+        const readyState = d.readyState;
         eventQueue.forEach(([event, readyState, context]) => {
             if (!context) {
                 context = event.target;
@@ -119,8 +120,9 @@ const prefix = 'data-wpmeteor-';
                     d.readyState = readyState;
                     // listeners[name].forEach doesn't work as the listeners might be added 
                     // during the loop
-                    for (let i = 0; i < listeners[name].length; i++) {
-                        const func = listeners[name][i];
+                    const copy = [...listeners[name]];
+                    for (let i = 0; i < copy.length; i++) {
+                        const func = copy[i];
                         // readystatechanges fires multiple time times on same 
                         // listener with different readyState, accounting for that
                         const listenerKey = name + '::' + i + '::' + readyState;
@@ -145,6 +147,7 @@ const prefix = 'data-wpmeteor-';
                 ce(e);
             }
         });
+        d.readyState = readyState;
         toDelete.forEach(name => { delete listeners[name] });
     }
 
@@ -172,6 +175,7 @@ const prefix = 'data-wpmeteor-';
         process.env.DEBUG && c(delta(), separator, "starting iterating on first interaction");
         firstInteractionFired = true;
         iterating = true;
+        d.readyState = 'loading';
         nextTick(iterate); // starts the iteration
     });
 
@@ -182,6 +186,7 @@ const prefix = 'data-wpmeteor-';
         // double checking on that
         if (firstInteractionFired && !iterating) {
             process.env.DEBUG && c(delta(), separator, "starting iterating on window.load");
+            d.readyState = 'loading';
             nextTick(iterate);
         }
         wOrigRemoveEventListener(L, startIterating);

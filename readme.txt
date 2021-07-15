@@ -1,7 +1,7 @@
 === WP Meteor Page Speed Optimization Topping ===
 Contributors: aguidrevitch
 Donate link: 
-Tags: pagespeed, optimize, performance, page, speed
+Tags: pagespeed, optimization, performance, page, speed
 Requires at least: 4.5
 Tested up to: 5.7
 Stable tag: trunk
@@ -106,6 +106,7 @@ Once WP Meteor is enabled, you can add **?wpmeteordisable** query string paramet
 
 == Changelog ==
 
+2.2.12 - Important bugfix in event queue management
 2.2.11 - [Meta Slider support](https://wordpress.org/support/topic/meta-slider-support/) and general compatibility improvements
 2.2.10 - Bugfix
 2.2.9 - Bugfix
