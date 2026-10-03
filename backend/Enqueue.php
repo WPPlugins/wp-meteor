@@ -30,18 +30,46 @@ class Enqueue extends Base
 		// Load admin style sheet and JavaScript.
 		if (defined('NITROPACK_VERSION')) {
 			wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
-			$permanent = wpdesk_permanent_dismissible_wp_notice('WP Meteor is disabled because of incompatibility with Nitropack Plugin.', WPMETEOR_TEXTDOMAIN . '-nitro', 'error');
-			if ($permanent->wasDismissed()) {
-				wpdesk_wp_notice('WP Meteor is disabled because of incompatibility with Nitropack Plugin.', 'error');
-			}
+			wpdesk_wp_notice_error('WP Meteor is disabled because of incompatibility with Nitropack Plugin.');
 		}
 		if (defined('WP_ROCKET_VERSION')) {
 			$wp_rocket_settings = get_option('wp_rocket_settings');
 			if (@$wp_rocket_settings['delay_js']) {
 				wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
-				$permanent = wpdesk_wp_notice_error('<strong>WP Meteor</strong> is currently disabled, because <strong>\'Delay Javascript Execution\'</strong> is currently activated in <strong>WP Rocket</strong>. If you still want to use <strong>WP Meteor</strong>, please deactivate <strong>\'Delay Javascript Execution\'</strong> in <strong>WP Rocket</strong>');
+				wpdesk_wp_notice_error('<strong>WP Meteor</strong> is currently disabled, because <strong>\'Delay Javascript Execution\'</strong> is currently activated in <strong>WP Rocket</strong>. If you still want to use <strong>WP Meteor</strong>, please deactivate <strong>\'Delay Javascript Execution\'</strong> in <strong>WP Rocket</strong>');
 			}
 		}
+		// Load admin style sheet and JavaScript.
+		if (defined('FASTPIXEL_VERSION')) {
+			wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
+			wpdesk_wp_notice_error('WP Meteor is disabled because of FastPixel Plugin.');
+		}
+		// if (defined('SiteGround_Optimizer\VERSION')) {
+		// 	wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
+		// 	wpdesk_wp_notice_error('<strong>WP Meteor</strong> is currently disabled, because it conflicts with <strong>SiteGround Optimizer</strong>');
+		// }
+
+		// if (defined('WPFC_WP_CONTENT_DIR')) { // WP Fastest Cache
+		// 	wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
+		// 	wpdesk_wp_notice_error('<strong>WP Meteor</strong> is currently disabled, because it conflicts with <strong>WP Fastest Cache</strong>');
+        // }
+
+		wpdesk_init_wp_notice_ajax_handler(\plugins_url('vendor/wpdesk/wp-notice/assets', WPMETEOR_PLUGIN_ABSOLUTE));
+
+		\add_action('admin_init', function () {
+			wpdesk_permanent_dismissible_wp_notice('WP Meteor introduces zero delay mode (0 seconds delay). <a href="' . admin_url( 'options-general.php?page=' . WPMETEOR_TEXTDOMAIN ) . '">' . __( 'Give it a try', WPMETEOR_TEXTDOMAIN ) . '</a>, sometimes it\'s the best option', 'zero_delay');
+			wpdesk_permanent_dismissible_wp_notice('Use Watchero to visually verify site changes after WordPress core, plugin, theme, or performance updates. <a href="https://watchero.io/?utm_source=wpmeteor&utm_campaign=admin-notice">' . __( 'Try Watchero', WPMETEOR_TEXTDOMAIN ) . '</a>', 'watchero');
+
+			$settings = wpmeteor_get_settings();
+			if (!empty($settings['detected'])) {
+				if (in_array('marketo', $settings['detected'])) {
+					wpdesk_permanent_dismissible_wp_notice('WP Meteor: Using <strong>Marketo Forms</strong>? There is more speed to be gained, drop me a line to <a href="mailto:alex@excitingstartup.com?subject=Marketo Forms">alex@excitingstartup.com</a>', 'marketo');
+				} elseif (in_array('hubspot', $settings['detected'])) {
+					wpdesk_permanent_dismissible_wp_notice('WP Meteor: Using <strong>Hubspot Forms</strong>? There is more speed to be gained, drop me a line to <a href="mailto:alex@excitingstartup.com?subject=Hubspot Forms">alex@excitingstartup.com</a>', 'hubspot');
+				}
+			}
+		});
+
 		\add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_styles'));
 		\add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
 	}

@@ -36,23 +36,29 @@ class Exclude extends \WP_Meteor\Blocker\Base
             && @$settings[$this->id]['value']
         ) {
             $value = array_map(function ($value) {
-                return preg_quote(str_replace('#', '\#', $value), '#');
+                return str_replace('#', '\#', $value);
+                // return preg_quote(str_replace('#', '\#', $value), '#');
             }, $settings[$this->id]['value']);
-            $regexp = "#(" . join('|', $value) . ")#";
-            add_filter('wpmeteor_exclude', function ($exclude, $content) use ($regexp) {
-                if ($exclude) {
+            $regexp = "#(" . join('|', array_filter($value, function ($value) {
+                return $value && @preg_match("#{$value}#", "") !== false;
+            })) . ")#";
+            if ($regexp !== '#()#') {
+                add_filter('wpmeteor_exclude', function ($exclude, $content) use ($regexp) {
+                    if ($exclude) {
+                        return $exclude;
+                    }
+                    if (preg_match($regexp, $content)) {
+                        return true;
+                    }
                     return $exclude;
-                }
-                if (preg_match($regexp, $content)) {
-                    return true;
-                }
-                return $exclude;
-            }, null, 2);
+                }, null, 2);
+            }
         }
     }
+
     public function backend_display_settings()
     {
-        echo '<div id="' . $this->id . '" class="textarea"
+        echo '<div id="' . $this->id . '" class="regexp-textarea"
                     data-prefix="' . $this->id . '" 
                     data-title="' . $this->title . '"></div>';
     }

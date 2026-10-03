@@ -22,5 +22,7 @@ const mix = require('./webpack.mix.public');
 
 // Assets build and copying
 mix.js('src/js/public/public.js', 'js/public/public.js');
-mix.copy('src/js/public/ie-redirect.js', 'assets/js/public/ie-redirect.js');
+// mix.js('src/js/public/ie-redirect.js', 'assets/js/public/ie-redirect.js');
 mix.sourceMaps(true, 'inline-source-map');
+
+mix.disableNotifications();

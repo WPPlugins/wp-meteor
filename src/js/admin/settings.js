@@ -23,6 +23,8 @@ import ReactDOM from 'react-dom';
 import Ultimate from './includes/ultimate.jsx';
 import Simple from './includes/simple.jsx';
 import Textarea from './includes/textarea.jsx';
+import RegexpTextarea from './includes/regexp-textarea.jsx';
+import dispatcher from './includes/dispatcher';
 
 if (!NodeList.prototype[Symbol.iterator]) {
     // IE11 NodeList iterator;
@@ -40,14 +42,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (window.history) {
                 history.pushState(null, null, activeTab);
             }
+            dispatcher.emit('rerender');
         }
     });
 
     const tabs = jQuery('#tabs a.tab-handle[href]');
-    // console.log(tabs);
 
     jQuery(document).on('click', '#tabs a[href]:not(.tab-handle)', (e) => {
-        jQuery(tabs).filter((index, tab) => {
+        jQuery(tabs).each((index, tab) => {
             if (tab.href === e.target.href) {
 
                 e.preventDefault();
@@ -55,6 +57,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 // console.log(tab.href);
             }
         });
+    });
+
+    /* react components might emit invalid nodes so we can switch tabs */
+    dispatcher.on('invalid', node => {
+        const tab = jQuery(node.current).closest('.tab');
+        jQuery('#tabs').tabs("option", "active", jQuery('#tabs .tab').index(tab));
+    });
+
+    document.querySelector('form').addEventListener('submit', e => {
+        dispatcher.emit('submit', e);
     });
 
     [...document.querySelectorAll('.ultimate')].forEach(el => {
@@ -78,5 +90,11 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     });
 
-});
+    [...document.querySelectorAll('.regexp-textarea')].forEach(el => {
+        ReactDOM.render(
+            <RegexpTextarea prefix={el.dataset.prefix} title={el.dataset.title} settings={_wpmeteor.blockers[el.dataset.prefix]} />,
+            el
+        );
+    });
 
+});

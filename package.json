@@ -1,14 +1,15 @@
 {
     "title": "WP Meteor Wordpress Plugin",
     "name": "wp-meteor",
-    "version": "0.0.1",
+    "version": "0.0.3",
     "scripts": {
-        "watch:admin": "NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --watch --progress --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.admin",
-        "watch:public": "NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --watch --progress --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.public-debug",
-        "prod:admin": "NODE_ENV=production node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.admin",
-        "prod:public": "NODE_ENV=production node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.public-prod",
-        "prod:admin-debug": "NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.admin-debug",
-        "prod:public-debug": "NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.public-debug"
+        "watch:admin": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --watch --progress --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.admin",
+        "watch:public": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --watch --progress --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.public-debug",
+        "prod:admin": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.admin",
+        "prod:public": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.public-prod",
+        "prod:admin-debug": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.admin-debug",
+        "prod:public-debug": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production DEBUG=1 node_modules/.bin/webpack --progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js --env.mixfile=webpack.mix.public-debug",
+        "build": "node build.mjs"
     },
     "description": "WP Meteor Wordpress",
     "keywords": [],
@@ -18,20 +19,23 @@
         "Aleksandr Guidrevitch (https://wp-meteor.com/)"
     ],
     "devDependencies": {
-        "@babel/core": "^7.12.10",
-        "@babel/plugin-proposal-class-properties": "^7.10.4",
-        "@babel/plugin-transform-object-assign": "^7.12.1",
-        "@babel/preset-react": "^7.12.10",
-        "laravel-mix-polyfill": "^2.0.0",
-        "sass": "^1.30.0",
-        "sass-loader": "^8.0.2",
-        "vue-template-compiler": "^2.6.12"
+        "autoprefixer": "^10.4.13",
+        "postcss": "^8.4.21"
+    },
+    "engines" : { 
+        "node" : ">=22.4.0"
     },
     "dependencies": {
+        "@aguidrevitch/fpo-javascript-rewrite": "workspace:*",
+        "@aguidrevitch/fpo-inpage-events": "workspace:*",
         "core-js": "^3.8.1",
+        "esbuild": "^0.19.4",
+        "esbuild-sass-plugin": "^2.15.0",
+        "fast-csv": "^4.3.6",
+        "geoip-lite": "^1.4.7",
         "intersection-observer": "^0.11.0",
-        "laravel-mix": "^5.0.9",
         "react": "^16.14.0",
+        "react-contenteditable": "^3.3.5",
         "react-dom": "^16.14.0",
         "react-slider": "^1.1.2",
         "react-tooltip": "^4.2.15",

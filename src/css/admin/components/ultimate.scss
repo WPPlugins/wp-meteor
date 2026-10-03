@@ -1,6 +1,6 @@
 .ultimate ul {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
 
     li {
         font-size: 1.2em;
@@ -9,12 +9,14 @@
             display: flex;
             margin: 0 4px;
             width: 322px;
+            /* width: 434px; for 3s and 4s delays */
             overflow: hidden;
             line-height: 22px;
 
             .slider {
                 margin: 4px;
                 width: 112px;
+                /* width: 224px; for 3s and 4s delays */
                 height: 20px;
             }
 
@@ -48,11 +50,6 @@
         .question-mark {
             margin-left: 4px;
             cursor: pointer;
-        }
-
-        .tooltip {
-            z-index: 9999;
-            line-height: 1.4em;
         }
     }
 }

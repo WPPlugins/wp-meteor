@@ -59,3 +59,5 @@ mix.babelConfig({
     '@babel/plugin-proposal-class-properties',
     '@babel/plugin-transform-object-assign'],
 });
+
+mix.disableNotifications();

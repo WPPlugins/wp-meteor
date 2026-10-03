@@ -1,5 +1,7 @@
 export default class EventEmitter {
-    l = [];
+    constructor() {
+        this.l = [];
+    }
     emit(name, data = null) {
         this.l[name] && this.l[name].forEach(l => l(data));
     }
@@ -10,4 +12,14 @@ export default class EventEmitter {
     off(name, callback) {
         this.l[name] = (this.l[name] || []).filter(c => c !== callback);
     }
+    /*
+    once(name, callback) {
+        const closure = () => {
+            this.off(closure);
+            callback();
+        }
+        this.l[name] ||= [];
+        this.l[name].push(closure);
+    }
+    */
 }

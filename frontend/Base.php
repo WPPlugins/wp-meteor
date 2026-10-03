@@ -26,7 +26,11 @@ abstract class Base extends Engine_Base
      */
     public function initialize()
     {
-        if (preg_match('/wpmeteordisable/', $_SERVER['QUERY_STRING'])) {
+        if (isset($_SERVER['QUERY_STRING']) && preg_match('/wpmeteordisable/', $_SERVER['QUERY_STRING'])) {
+            return;
+        }
+
+        if (isset($_SERVER['HTTP_USER_AGENT']) && preg_match('/fastpixel/i', $_SERVER['HTTP_USER_AGENT'])) {
             return;
         }
 
@@ -34,9 +38,21 @@ abstract class Base extends Engine_Base
             return;
         }
 
-        if (defined('PHASTPRESS_VERSION')) {
+        if (defined('FASTPIXEL_VERSION')) {
             return;
         }
+
+        if (isset($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER'] == 'https://www.squirrly.co') {
+            return;
+        }
+
+        // if (defined('SiteGround_Optimizer\VERSION')) {
+        //     return;
+        // }
+
+        // if (defined('WPFC_WP_CONTENT_DIR')) { // WP Fastest Cache
+        //     return;
+        // }
 
         if (defined('WP_ROCKET_VERSION')) {
 			$wp_rocket_settings = get_option('wp_rocket_settings');
@@ -76,6 +92,32 @@ abstract class Base extends Engine_Base
 
         if (!apply_filters('wpmeteor_enabled', true)) {
             $this->canRewrite = false;
+        }
+
+        foreach([
+            'bricks',// Bricks plugin
+            'brizy-edit-iframe',// Brizy plugin
+            'builder', // Fusion Builder
+            'ct_builder', // Oxygen
+            'elementor-preview', // Elementor
+            'et_fb', // Divi
+            'fb-edit', // Fusion Builder
+            'fl_builder', // Beaver Builder
+            'preview', // Blockeditor & Gutenberg
+            'tb-preview', // Themify
+            'tve', // Thrive
+            'uxb_iframe', // Flatsome UX Builder
+            'vc_action', // WP Bakery
+            'vc_editable', // WP Bakery
+            'vcv-action', // WP Bakery
+            'wyp_mode',// Yellowpencil plugin
+            'wyp_page_type', // Yellowpencil plugin
+            'zionbuilder-preview',// Zion Builder plugin
+        ] as $key) {
+            if (isset($_GET[$key]) || isset($_POST[$key])) {
+                $this->canRewrite = false;
+                return;
+            }
         }
 
         if (function_exists('is_amp_endpoint') && \is_amp_endpoint()) {

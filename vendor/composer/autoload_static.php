@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
+class ComposerStaticInitc1ddc96c536d5da633ae894974955a10
 {
     public static $files = array (
         '0509b34a4bd7aebefeac629c9dc8a978' => __DIR__ . '/..' . '/wpdesk/wp-notice/src/WPDesk/notice-functions.php',
@@ -13,6 +13,7 @@ class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
     public static $prefixLengthsPsr4 = array (
         'W' => 
         array (
+            'WP_Meteor\\Rest\\' => 15,
             'WP_Meteor\\Frontend\\' => 19,
             'WP_Meteor\\Engine\\' => 17,
             'WP_Meteor\\Blocker\\' => 18,
@@ -24,6 +25,10 @@ class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
     );
 
     public static $prefixDirsPsr4 = array (
+        'WP_Meteor\\Rest\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/rest',
+        ),
         'WP_Meteor\\Frontend\\' => 
         array (
             0 => __DIR__ . '/../..' . '/frontend',
@@ -90,12 +95,14 @@ class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
         'WPDesk_Translatable' => __DIR__ . '/..' . '/wpdesk/wp-builder/src/Plugin/WithoutNamespace/Translatable.php',
         'WP_Meteor\\Backend\\ActDeact' => __DIR__ . '/../..' . '/backend/ActDeact.php',
         'WP_Meteor\\Backend\\Enqueue' => __DIR__ . '/../..' . '/backend/Enqueue.php',
+        'WP_Meteor\\Backend\\InstUninst' => __DIR__ . '/../..' . '/backend/InstUninst.php',
         'WP_Meteor\\Backend\\SaveSettings' => __DIR__ . '/../..' . '/backend/SaveSettings.php',
         'WP_Meteor\\Backend\\SettingsPage' => __DIR__ . '/../..' . '/backend/SettingsPage.php',
         'WP_Meteor\\Blocker\\Base' => __DIR__ . '/../..' . '/blocker/Base.php',
+        'WP_Meteor\\Blocker\\Event' => __DIR__ . '/../..' . '/blocker/Event.php',
         'WP_Meteor\\Blocker\\Exclusions\\Compatibility' => __DIR__ . '/../..' . '/blocker/Exclusions/Compatibility.php',
         'WP_Meteor\\Blocker\\Exclusions\\Exclude' => __DIR__ . '/../..' . '/blocker/Exclusions/Exclude.php',
-        'WP_Meteor\\Blocker\\Extras\\MetaCharset' => __DIR__ . '/../..' . '/blocker/Extras/MetaCharset.php',
+        'WP_Meteor\\Blocker\\Exclusions\\GDPR' => __DIR__ . '/../..' . '/blocker/Exclusions/GDPR.php',
         'WP_Meteor\\Blocker\\FirstInteraction\\Base' => __DIR__ . '/../..' . '/blocker/FirstInteraction/Base.php',
         'WP_Meteor\\Blocker\\FirstInteraction\\UltimateReorder' => __DIR__ . '/../..' . '/blocker/FirstInteraction/UltimateReorder.php',
         'WP_Meteor\\Blocker\\Integration\\ElementorAnimations' => __DIR__ . '/../..' . '/blocker/Integration/ElementorAnimations.php',
@@ -105,14 +112,15 @@ class ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0
         'WP_Meteor\\Engine\\Is_Methods' => __DIR__ . '/../..' . '/engine/Is_Methods.php',
         'WP_Meteor\\Frontend\\Base' => __DIR__ . '/../..' . '/frontend/Base.php',
         'WP_Meteor\\Frontend\\Rewrite' => __DIR__ . '/../..' . '/frontend/Rewrite.php',
+        'WP_Meteor\\Rest\\Marketing' => __DIR__ . '/../..' . '/rest/Marketing.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitc8ad16be4b6ad6bb5692c6ca98d4a0f0::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc1ddc96c536d5da633ae894974955a10::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc1ddc96c536d5da633ae894974955a10::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc1ddc96c536d5da633ae894974955a10::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -13,7 +13,8 @@
     ],
     "require": {
         "php": ">=7.0",
-        "wpdesk\/wp-notice": "^3.1"
+        "wpdesk\/wp-notice": "^3.3.0",
+        "wpdesk\/wp-builder": "^2.1.2"
     },
     "autoload": {
         "psr-4": {
@@ -21,6 +22,7 @@
             "WP_Meteor\\Blocker\\": "blocker\/",
             "WP_Meteor\\Frontend\\": "frontend\/",
             "WP_Meteor\\Ajax\\": "ajax\/",
+            "WP_Meteor\\Rest\\": "rest\/",
             "WP_Meteor\\Engine\\": "engine\/"
         }
     },

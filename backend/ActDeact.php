@@ -131,7 +131,6 @@ class ActDeact extends Base
      */
     private static function single_deactivate()
     {
-        \delete_option(WPMETEOR_TEXTDOMAIN . '-settings');
         // \flush_rewrite_rules();
     }
 }

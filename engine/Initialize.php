@@ -57,7 +57,14 @@ class Initialize
 			$extraAttrs[] = 'data-cfasync="false"';
 		}
 		if (defined('LSCWP_V')) {
-			$extraAttrs[] = 'data-no-optimize="true"';
+			$extraAttrs[] = 'data-no-optimize="1"';
+			$extraAttrs[] = 'data-no-defer';
+		}
+		if (defined('PHASTPRESS_VERSION')) {
+			$extraAttrs[] = 'data-phast-no-defer';
+		}
+		if (defined('SWIFT_PERFORMANCE_VER')) {
+			$extraAttrs[] = 'data-dont-merge';
 		}
 		define('WPMETEOR_EXTRA_ATTRS', join(" ", $extraAttrs));
 
@@ -67,6 +74,7 @@ class Initialize
 
 		if ($this->is->request('ajax')) {
 			$this->get_classes('Ajax');
+			$this->get_classes('Rest');
 		}
 
 		if ($this->is->request('backend')) {

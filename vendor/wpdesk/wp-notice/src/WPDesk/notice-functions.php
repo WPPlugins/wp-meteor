@@ -231,7 +231,7 @@ if (!function_exists('WPDeskPermanentDismissibleWpNotice')) {
      * @param string $noticeName Notice name.
      * @param int $priority Notice priority.
      *
-     * @return \WPDesk\Notice\PermanentDismissibleNotice
+     * @return \WPDesk\Notice\Notice
      */
     function WPDeskPermanentDismissibleWpNotice($noticeContent, $noticeName, $noticeType = 'info', $priority = 10)
     {
@@ -255,7 +255,7 @@ if (!function_exists('wpdesk_permanent_dismissible_wp_notice')) {
      * @param string $noticeType Notice type.
      * @param int $priority Notice priority.
      *
-     * @return \WPDesk\Notice\PermanentDismissibleNotice
+     * @return \WPDesk\Notice\Notice
      */
     function wpdesk_permanent_dismissible_wp_notice($noticeContent, $noticeName, $noticeType = 'info', $priority = 10)
     {

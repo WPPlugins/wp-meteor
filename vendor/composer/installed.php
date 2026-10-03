@@ -1,42 +1,41 @@
-<?php return array (
-  'root' => 
-  array (
-    'pretty_version' => 'dev-master',
-    'version' => 'dev-master',
-    'aliases' => 
-    array (
+<?php return array(
+    'root' => array(
+        'name' => 'aleksandr-guidrevitch/wp-meteor',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '1c78694ae6395cf9d9943c98affd1cf227b3a18c',
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
     ),
-    'reference' => 'e5d6c3b51cdf13b07da08e0120277f86c96b9eff',
-    'name' => 'aleksandr-guidrevitch/wp-meteor',
-  ),
-  'versions' => 
-  array (
-    'aleksandr-guidrevitch/wp-meteor' => 
-    array (
-      'pretty_version' => 'dev-master',
-      'version' => 'dev-master',
-      'aliases' => 
-      array (
-      ),
-      'reference' => 'e5d6c3b51cdf13b07da08e0120277f86c96b9eff',
+    'versions' => array(
+        'aleksandr-guidrevitch/wp-meteor' => array(
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '1c78694ae6395cf9d9943c98affd1cf227b3a18c',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'wpdesk/wp-builder' => array(
+            'pretty_version' => '2.1.2',
+            'version' => '2.1.2.0',
+            'reference' => '66c383153208b478e0fd9d80169001390914a064',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../wpdesk/wp-builder',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'wpdesk/wp-notice' => array(
+            'pretty_version' => '3.3.0',
+            'version' => '3.3.0.0',
+            'reference' => '06ba55d621da8c151836a14b4988bd8728e4e979',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../wpdesk/wp-notice',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
     ),
-    'wpdesk/wp-builder' => 
-    array (
-      'pretty_version' => '1.4.4',
-      'version' => '1.4.4.0',
-      'aliases' => 
-      array (
-      ),
-      'reference' => 'e18df43bc3bc047c7bc0ed3e52eabb16118f4bc9',
-    ),
-    'wpdesk/wp-notice' => 
-    array (
-      'pretty_version' => '3.1.3',
-      'version' => '3.1.3.0',
-      'aliases' => 
-      array (
-      ),
-      'reference' => 'bd062f56852a6206ae23f0c635ee7c97aa553438',
-    ),
-  ),
 );

@@ -20,7 +20,7 @@ class Compatibility extends \WP_Meteor\Blocker\Base
     public $adminPriority = -1;
     public $priority = 100;
     public $defaultEnabled = true;
-    // public $rocket_delay_js_script_regexp = '';
+    public $rocket_delay_js_script_regexp = '';
 
     public function __construct()
     {
@@ -35,19 +35,33 @@ class Compatibility extends \WP_Meteor\Blocker\Base
                 'function fvmuag\(', // fast velocity minify
                 // 'function fvmloadscripts\(',  // fast velocity minify
                 'lazyLoadOptions', // autoptimize
+                'lazySizesConfig', // lazysizes config
                 'lazyLoadThumb', // rocket lazy load
-                'eio_lazy_vars', // ewww image optimizer
-                'lazyload\.min\.js', // most of the lazyloaders
-                'lazysizes\.min\.js',  // most of the lazyloaders
+                'eio_lazy_vars', // easy image optimizer
+                'ewww_webp_supported', // ewww image optimizer
+                '(?<!wpsol-addon-)lazyload\.min\.js', // most of the lazyloaders
+                '(?<!wpsol-addon-ajax-)lazyload\.min\.js', // most of the lazyloaders
+                '(?<!Avada/includes/lib/assets/min/js/library/)lazysizes\.min\.js',  // most of the lazyloaders
+                '(?<!Avada/includes/lib/assets/min/js/library/)lazysizes\.js',  // most of the lazyloaders
                 'wp-rocket/assets/js/lazyload/(.*)', // wp rocket
+                'wprRemoveCPCSS', //
+                'wp-rocketassetsjslazyload(.*)', // wp rocket
                 'function et_core_page_resource_fallback\(', // divi
                 'window.\$us === undefined',
                 'fusionNavIsCollapsed', // Avada
                 'smush-lazy-load\.min\.js', // smush
+                'smush-lazy-load-native\.min\.js', // smush
+                'jetpack-lazy-images-js-enabled', // Jetpack Lazy Images
+                'lazy-images\.js', // Jetpack Lazy Images
                 'document\.body\.classList\.remove\("no-js"\)',
                 'document\.documentElement\.className\.replace\(\s*\'no-js\',\s*\'js\'\s*\)',
                 'document\.documentElement\.className = \'js\'', // divi
                 'js-agent\.newrelic\.com', // newrelic
+                'data-swift-image-lazyload', // Swift Performance Lazyload
+                'c.replace(/woocommerce-no-js/, \'woocommerce-js\')', // WooCommerce
+                // 'navigator.serviceWorker', // serviceWorker
+                "var wpforms_settings",
+                // "-js-extra$",
             ];
 
             $regexp = '#(' . join("|", array_map(function ($script) {
@@ -69,6 +83,39 @@ class Compatibility extends \WP_Meteor\Blocker\Base
             }
             */
 
+            return $exclude;
+        }, null, 2);
+
+        add_filter('wpmeteor_exclude', function ($exclude, $content) {
+
+            static $complianz_blocked_scripts_collected = false;
+            static $complianz_blocked_urls = [];
+            if (!$complianz_blocked_scripts_collected) {
+                $complianz_blocked_scripts = apply_filters('cmplz_known_script_tags', array());
+                $complianz_custom_scripts = get_option("complianz_options_custom-scripts");
+                if (is_array($complianz_custom_scripts) && isset($complianz_custom_scripts['block_script']) && is_array($complianz_custom_scripts['block_script'])) {
+                    $custom_script_tags = array_filter($complianz_custom_scripts['block_script'], function ($script) {
+                        return $script['enable'] == 1;
+                    });
+                    $complianz_blocked_scripts = array_merge($complianz_blocked_scripts, $custom_script_tags);
+                }
+
+                foreach ($complianz_blocked_scripts as $item) {
+                    if (isset($item['urls']) && is_array($item['urls'])) {
+                        foreach ($item['urls'] as $url) {
+                            $complianz_blocked_urls[] = $url;
+                        }
+                    }
+                }
+
+                $complianz_blocked_scripts_collected = true;
+            }
+
+            foreach ($complianz_blocked_urls as $blocked_url) {
+                if (strpos($content, $blocked_url) !== false) {
+                    return true;
+                }
+            }
             return $exclude;
         }, null, 2);
 

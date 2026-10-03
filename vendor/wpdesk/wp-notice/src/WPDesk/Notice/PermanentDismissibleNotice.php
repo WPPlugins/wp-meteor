@@ -22,12 +22,12 @@ class PermanentDismissibleNotice extends Notice
     /**
      * @var string
      */
-    private $noticeDismissOptionName;
+    private $noticeSecurity;
 
     /**
-     * @var boolean
+     * @var string
      */
-    private $wasDismissed = false;
+    private $noticeDismissOptionName;
 
     /**
      * WPDesk_Flexible_Shipping_Notice constructor.
@@ -35,22 +35,25 @@ class PermanentDismissibleNotice extends Notice
      * @param string $noticeContent Notice content.
      * @param string $noticeName Notice dismiss option name.
      * @param string $noticeType Notice type.
-     * @param int    $priority Priority
+     * @param int $priority Priority
      * @param array $attributes Attributes.
+     * @param bool $showInGutenberg Show notice in gutenberg editor.
      */
     public function __construct(
         $noticeContent,
         $noticeName,
         $noticeType = 'info',
         $priority = 10,
-        $attributes = array()
+        $attributes = array(),
+        $showInGutenberg = false
     ) {
-        parent::__construct($noticeContent, $noticeType, true, $priority, $attributes);
+        parent::__construct($noticeContent, $noticeType, true, $priority, $attributes, $showInGutenberg);
         $this->noticeName = $noticeName;
         $this->noticeDismissOptionName = static::OPTION_NAME_PREFIX . $noticeName;
         if (self::OPTION_VALUE_DISMISSED === get_option($this->noticeDismissOptionName, '')) {
-            $this->wasDismissed = true;
             $this->removeAction();
+        } else {
+            $this->noticeSecurity = wp_create_nonce($this->noticeDismissOptionName);
         }
     }
 
@@ -72,17 +75,9 @@ class PermanentDismissibleNotice extends Notice
     {
         $attributesAsString = parent::getAttributesAsString();
         $attributesAsString .= sprintf(' data-notice-name="%1$s"', esc_attr($this->noticeName));
+        $attributesAsString .= sprintf(' data-security="%1$s"', esc_attr($this->noticeSecurity));
         $attributesAsString .= sprintf(' id="wpdesk-notice-%1$s"', esc_attr($this->noticeName));
         return $attributesAsString;
-    }
-
-    /**
-     * Get attributes as string.
-     *
-     * @return boolean
-     */
-    public function wasDismissed() {
-        return $this->wasDismissed;
     }
 
 }

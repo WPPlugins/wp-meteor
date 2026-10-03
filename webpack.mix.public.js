@@ -54,15 +54,14 @@ mix.webpackConfig({
 
 mix.babelConfig({
   presets: [
-    ["@babel/preset-env", Object.assign({}, {
-      "targets": {
-        "ie": "11"
-      },
-    }, buildOptions)]],
-  plugins: [
-    ['@babel/plugin-proposal-class-properties', buildOptions],
-    ['@babel/plugin-transform-object-assign', buildOptions],
+    ["@babel/preset-env", Object.assign({targets: { esmodules: true }}, buildOptions)]],
+    // ["@babel/preset-env", Object.assign({}, buildOptions)]],
+    plugins: [
+    // ['@babel/plugin-proposal-class-properties', buildOptions],
+    // ['@babel/plugin-transform-object-assign', buildOptions],
   ]
 })
+
+mix.disableNotifications();
 
 module.exports = mix;

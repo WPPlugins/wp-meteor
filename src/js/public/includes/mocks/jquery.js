@@ -1,80 +1,75 @@
-import dispatcher from '../utils/dispatcher';
-import delta from '../utils/delta';
-const c = process.env.DEBUG ? console.log : () => {};
-const d = document;
-const DCL = 'DOMContentLoaded';
-
-/**
- * class name should not match mocked object
- */
+import delta from "../utils/delta";
+import {
+  addEventListener,
+  DCL
+} from "../literals";
+import {
+  d,
+  c,
+  ce
+} from "../globals";
+let mocked = true;
 export default class jQueryMock {
-    init() {
-
-        let Mock;
-        let loaded = false;
-
-        const override = (jQuery) => {
-
-            if (!loaded && jQuery && jQuery.fn && !jQuery.__wpmeteor) {
-                process.env.DEBUG && c(delta(), 'new jQuery detected', jQuery);
-
-                // can't use () => {} as it binds to different this
-                const enqueue = function (func) {
-                    process.env.DEBUG && c(delta(), 'enqueued jQuery(func)', func);
-                    d.addEventListener(DCL, e => { 
-                        process.env.DEBUG && c(delta(), 'running enqueued jQuery function', func);
-                        func.bind(d)(jQuery, e);
-                    });
-                    return this;
-                };
-
-                // const oldReady = jQuery.fn.ready;
-                jQuery.fn.ready = enqueue;
-                jQuery.fn.init.prototype.ready = enqueue;
-                jQuery.__wpmeteor = true;
-
-                /*
-                dispatcher.on('l', () => {
-                    // jQuery.fn.ready = oldReady;
-                    // jQuery.fn.init.prototype.ready = oldReady;
-                    setTimeout(() => dispatcher.emit.bind(dispatcher, 'r'));
-                });
-                */
-
-                /*
-                const trigger = jQuery.fn.trigger;
-                const queue = [];
-                jQuery.fn.trigger = function trigger(...args) {
-                    queue.push([this, args]);
-                    return this;
-                }
-                d.addEventListener(DCL, e => {
-                    let event;
-                    jQuery.fn.trigger = trigger;
-                    while (event = queue.shift()) {
-                        process.env.DEBUG && c(delta(), "dispatching jQuery event", ...event)
-                        trigger.apply(...event);
-                    }
-                });
-                */
-            }
-            return jQuery;
+  constructor() {
+    this.known = [];
+  }
+  init() {
+    let Mock;
+    let Mock$;
+    const override = (jQuery, symbol) => {
+      if (mocked && jQuery && jQuery.fn && !jQuery.__wpmeteor) {
+        process.env.DEBUG && c(delta(), "new " + symbol + " detected", jQuery.__wpmeteor, jQuery);
+        const enqueue = function(func) {
+          process.env.DEBUG && c(delta(), "enqueued jQuery(func)", func);
+          if (func === jQuery) {
+            return this;
+          }
+          d[addEventListener](DCL, (e) => {
+            process.env.DEBUG && c(delta(), "running enqueued jQuery function", func);
+            func.call(d, jQuery, e, "jQueryMock");
+          });
+          return this;
+        };
+        this.known.push([jQuery, jQuery.fn.ready, jQuery.fn.init?.prototype?.ready]);
+        jQuery.fn.ready = enqueue;
+        if (jQuery.fn.init?.prototype?.ready) {
+          jQuery.fn.init.prototype.ready = enqueue;
         }
-
-        if (window.jQuery) {
-            Mock = override(window.jQuery);
-        }
-
-        Object.defineProperty(window, 'jQuery', {
-            get() {
-                return Mock;
-            },
-            set(jQuery) {
-                return Mock = override(jQuery);
-            },
-            // configurable: true
-        });
-
-        dispatcher.on('l', () => loaded = true);
+        jQuery.__wpmeteor = true;
+      }
+      return jQuery;
+    };
+    if (window.jQuery || window.$) {
+      process.env.DEBUG && ce(delta(), "WARNING: JQUERY WAS INSTALLED BEFORE WP-METEOR, PROBABLY FROM A CHROME EXTENSION");
     }
+    Object.defineProperty(window, "jQuery", {
+      get() {
+        return Mock;
+      },
+      set(jQuery) {
+        Mock = override(jQuery, "jQuery");
+      },
+      configurable: true
+    });
+    Object.defineProperty(window, "$", {
+      get() {
+        return Mock$;
+      },
+      set($) {
+        Mock$ = override($, "$");
+      },
+      configurable: true
+    });
+  }
+  unmock() {
+    this.known.forEach(([jQuery, oldReady, oldPrototypeReady]) => {
+      process.env.DEBUG && c(delta(), "unmocking jQuery", jQuery);
+      jQuery.fn.ready = oldReady;
+      if (jQuery.fn.init?.prototype?.ready && oldPrototypeReady) {
+        jQuery.fn.init.prototype.ready = oldPrototypeReady;
+      }
+    });
+    mocked = false;
+  }
 }
+//# sourceMappingURL=jquery.js.map

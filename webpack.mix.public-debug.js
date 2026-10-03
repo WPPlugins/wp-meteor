@@ -19,7 +19,14 @@
 /* eslint import/no-extraneous-dependencies: ["error", {"devDependencies": true}] */
 /* eslint global-require: ["off"] */
 const mix = require('./webpack.mix.public');
+mix.webpackConfig({
+    optimization: {
+        minimize: false,
+    }
+});
 // Assets build and copying
 mix.js('src/js/public/public.js', 'js/public/public-debug.js');
-mix.copy('src/js/public/ie-redirect.js', 'assets/js/public/ie-redirect.js');
+// mix.js('src/js/public/ie-redirect.js', 'assets/js/public/ie-redirect.js');
 mix.sourceMaps(true, 'inline-source-map');
+
+mix.disableNotifications();

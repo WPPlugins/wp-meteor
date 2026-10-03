@@ -17,8 +17,9 @@
  */
 
 import React from 'react';
+import Tooltip from 'react-tooltip';
 import Slider from 'react-slider';
-
+import dispatcher from './dispatcher';
 import styled from 'styled-components';
 
 const StyledTrack = styled.div`
@@ -26,48 +27,61 @@ const StyledTrack = styled.div`
 `;
 
 const Track = (props, state) => <StyledTrack {...props} value={state.value} />;
-const Thumb = (props, state) => <div {...props}>{state.valueNow > 2 ? '∞' : state.valueNow}</div>;
+const Thumb = (props, state) => <div {...props}>{state.valueNow === labels.length - 1 ? '∞' : state.valueNow}</div>;
 
 const labels = [
+    'LCP optimization only',
     '1 second delay',
     '2 seconds delay',
+    // '3 seconds delay',
+    // '4 seconds delay',
     'Delay until first interaction'
 ];
+
 export default class Simple extends React.Component {
     constructor(props) {
         super(props)
         this.state = { ...props.settings };
         if (!this.state.enabled) {
-            this.state.delay = 1;
+            this.state.delay = 0;
         }
+        this.state.delay = parseInt(this.state.delay);
+        if (this.state.delay < 0) {
+            this.state.delay = labels.length - 1;
+        }
+        dispatcher.on('rerender', this.forceUpdate.bind(this));
     }
     onChange = (delay) => {
         this.setState({ delay: delay });
     }
     render() {
         return (
-            <ul>
-                <li>
-                    <span className="enabled">
+            <>
+                <ul>
+                    <li>
+                        <span className="enabled">
 
-                        <Slider
-                            id={this.props.prefix + "-id"}
-                            className="slider"
-                            defaultValue={this.state.delay}
-                            onChange={this.onChange}
-                            min={1}
-                            max={3}
-                            renderTrack={Track}
-                            renderThumb={Thumb}
-                        />
-                        <label htmlFor={this.props.prefix + "-id"}>
-                            {labels[this.state.delay - 1]}
-                        </label>
-                        <input type="hidden" name={this.props.prefix + '[delay]'} value={this.state.delay}></input>
-                        <input type="hidden" name={this.props.prefix + '[enabled]'} value={true}></input>
-                    </span>
-                </li>
-            </ul>
+                            <Slider
+                                id={this.props.prefix + "-id"}
+                                className="slider"
+                                defaultValue={this.state.delay}
+                                onChange={this.onChange}
+                                min={0}
+                                max={labels.length - 1}
+                                renderTrack={Track}
+                                renderThumb={Thumb}
+                            />
+                            <label htmlFor={this.props.prefix + "-id"}>
+                                {labels[this.state.delay]}
+                            </label>
+                            <input type="hidden" name={this.props.prefix + '[delay]'} value={this.state.delay === labels.length - 1 ? -1 : this.state.delay}></input>
+                            <input type="hidden" name={this.props.prefix + '[enabled]'} value={true}></input>
+                        </span>
+                    </li>
+                </ul>
+                <Tooltip effect="solid" html={true} border={true} className="tooltip" />
+            </>
+
         );
     }
 }
